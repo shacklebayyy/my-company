@@ -1,0 +1,60 @@
+{% extends "portal_base.html" %}
+{% block title %}My Subscriptions — Shackle Enterprise{% endblock %}
+{% block page_title %}Subscriptions{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Active Subscriptions</h1>
+        <p>Manage your active hosting plans and billing cycles.</p>
+    </div>
+    <a href="{% url 'hosting_plans' %}" class="btn btn-primary">+ Browse New Plans</a>
+</div>
+
+<div class="portal-card">
+    <div class="portal-card-body" style="padding:0;">
+        <table class="portal-table">
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Billing Cycle</th>
+                    <th>Amount</th>
+                    <th>Next Bill</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td>
+                        <div style="font-weight:700;color:var(--navy-900);">{{ sub.plan.name }}</div>
+                        <div style="font-size:0.75rem;color:var(--gray-400);">ID: {{ sub.id|stringformat:".8s" }}</div>
+                    </td>
+                    <td><span class="badge badge-info">{{ sub.get_billing_cycle_display }}</span></td>
+                    <td>{{ sub.plan.currency }} {{ sub.amount }}</td>
+                    <td>{{ sub.next_billing_date|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="badge badge-{% if sub.status == 'ACTIVE' %}success{% elif sub.status == 'PAST_DUE' %}danger{% else %}secondary{% endif %}">
+                            {{ sub.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="#" class="btn btn-secondary" style="font-size:0.75rem;padding:5px 12px;">Manage</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:60px;">
+                        <div style="font-size:2rem;margin-bottom:10px;">☁️</div>
+                        <h3>No active subscriptions</h3>
+                        <p style="color:var(--gray-400);margin-bottom:20px;">You are not subscribed to any hosting plans yet.</p>
+                        <a href="{% url 'hosting_plans' %}" class="btn btn-primary">View Hosting Plans</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

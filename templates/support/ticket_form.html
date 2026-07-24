@@ -1,0 +1,45 @@
+{% extends "portal_base.html" %}
+{% block title %}Open Support Ticket — Shackle Enterprise{% endblock %}
+{% block page_title %}Open a Ticket{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div><h1>Open a Support Ticket</h1><p>Describe your issue and we'll respond as soon as possible.</p></div>
+    <a href="{% url 'ticket_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div style="max-width:660px;">
+    <div class="portal-card">
+        <div class="portal-card-header"><h3>Ticket Details</h3></div>
+        <div class="portal-card-body">
+            <form method="post" enctype="multipart/form-data" id="ticket-form">
+                {% csrf_token %}
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label>Subject *</label>
+                    {{ form.subject }}
+                    {% if form.subject.errors %}<span class="form-error" style="color:var(--danger);font-size:0.78rem;">{{ form.subject.errors.0 }}</span>{% endif %}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+                    <div class="form-group">
+                        <label>Priority</label>
+                        {{ form.priority }}
+                    </div>
+                    <div class="form-group">
+                        <label>Related Project</label>
+                        {{ form.related_project }}
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:24px;">
+                    <label>Message *</label>
+                    {{ form.message }}
+                    {% if form.message.errors %}<span class="form-error" style="color:var(--danger);font-size:0.78rem;">{{ form.message.errors.0 }}</span>{% endif %}
+                </div>
+                <div style="display:flex;gap:12px;">
+                    <button type="submit" class="btn btn-primary btn-large" style="flex:1;justify-content:center;" id="ticket-submit">Submit Ticket →</button>
+                    <a href="{% url 'ticket_list' %}" class="btn btn-secondary btn-large">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+# Environment / secrets
+.env
+*.env
+
+# Database
+db.sqlite3
+db.sqlite3-journal
+
+# User-uploaded media
+media/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Django
+staticfiles/
+*.log
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

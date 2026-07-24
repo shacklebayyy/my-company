@@ -1,0 +1,55 @@
+{% extends "portal_base.html" %}
+{% block title %}Manage Hosting Plans — Admin{% endblock %}
+{% block page_title %}Hosting Plan Management{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Managed Hosting Plans</h1>
+        <p>Create, edit, or deactivate cloud hosting tiers.</p>
+    </div>
+    <a href="{% url 'hosting_plan_create' %}" class="btn btn-primary">+ Create New Plan</a>
+</div>
+
+<div class="portal-card">
+    <div class="portal-card-body" style="padding:0;">
+        <table class="portal-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Plan Name</th>
+                    <th>Monthly Price</th>
+                    <th>Yearly Price</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr>
+                    <td>{{ plan.sort_order }}</td>
+                    <td>
+                        <div style="font-weight:700;color:var(--navy-900);">{{ plan.name }}</div>
+                        <div style="font-size:0.75rem;color:var(--gray-400);">{{ plan.description|truncatechars:40 }}</div>
+                    </td>
+                    <td>{{ plan.currency }} {{ plan.price_monthly }}</td>
+                    <td>{{ plan.currency }} {{ plan.price_yearly }}</td>
+                    <td>
+                        <span class="badge badge-{% if plan.is_active %}success{% else %}secondary{% endif %}">
+                            {% if plan.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td style="text-align:right;">
+                        <a href="{% url 'hosting_plan_edit' pk=plan.pk %}" class="btn btn-secondary" style="padding:5px 12px;font-size:0.8rem;">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:40px;color:var(--gray-400);">No hosting plans defined yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

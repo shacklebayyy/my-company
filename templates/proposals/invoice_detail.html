@@ -1,0 +1,117 @@
+{% extends "portal_base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }} — Shackle Enterprise{% endblock %}
+{% block page_title %}Invoice Detail{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Invoice {{ invoice.invoice_number }}</h1>
+        <p>{{ invoice.company.name }} &nbsp;·&nbsp; Issued {{ invoice.created_at|date:"M d, Y" }}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'invoice_pdf' pk=invoice.pk %}" class="btn btn-secondary" target="_blank">📄 Download PDF</a>
+        <a href="{% url 'invoice_list' %}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+<div style="max-width:720px;">
+    <div class="portal-card" style="margin-bottom:20px;">
+        <div class="portal-card-body" style="padding:40px;">
+            <!-- Invoice Header -->
+            <div style="display:flex;justify-content:space-between;margin-bottom:40px;">
+                <div>
+                    <div class="logo" style="margin-bottom:8px;">
+                        <div class="logo-icon">S</div>
+                        <span style="font-size:1.1rem;">Shackle Enterprise</span>
+                    </div>
+                    <p style="font-size:0.82rem;color:var(--gray-500);">Nairobi, Kenya</p>
+                    <p style="font-size:0.82rem;color:var(--gray-500);">info@shackleenterprise.com</p>
+                </div>
+                <div style="text-align:right;">
+                    <h2 style="font-size:2rem;color:var(--navy-900);">INVOICE</h2>
+                    <p style="font-size:0.9rem;color:var(--gray-500);">{{ invoice.invoice_number }}</p>
+                    <span class="badge badge-{% if invoice.status == 'PAID' %}success{% elif invoice.status == 'OVERDUE' %}danger{% elif invoice.status == 'PARTIAL' %}warning{% else %}secondary{% endif %}" style="font-size:0.85rem;padding:5px 14px;">
+                        {{ invoice.get_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Billed To -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:32px;">
+                <div>
+                    <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px;letter-spacing:0.08em;">Billed To</p>
+                    <strong style="font-size:1rem;color:var(--navy-900);">{{ invoice.company.name }}</strong>
+                    {% if invoice.company.email %}<p style="font-size:0.85rem;color:var(--gray-500);">{{ invoice.company.email }}</p>{% endif %}
+                    {% if invoice.company.address %}<p style="font-size:0.85rem;color:var(--gray-500);">{{ invoice.company.address }}</p>{% endif %}
+                </div>
+                <div>
+                    <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px;letter-spacing:0.08em;">Invoice Info</p>
+                    <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:4px;">
+                        <span style="color:var(--gray-500);">Issue Date:</span>
+                        <span>{{ invoice.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                        <span style="color:var(--gray-500);">Due Date:</span>
+                        <span style="font-weight:600;color:{% if invoice.status == 'OVERDUE' %}var(--danger){% else %}var(--navy-900){% endif %};">{{ invoice.due_date|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amount Summary -->
+            <div style="background:var(--gray-50);border-radius:var(--radius-lg);padding:24px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                    <span style="color:var(--gray-600);">Total Amount</span>
+                    <strong style="font-size:1.1rem;color:var(--navy-900);">{{ invoice.formatted_amount }}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                    <span style="color:var(--gray-600);">Amount Paid</span>
+                    <strong style="color:var(--success);">{{ invoice.currency }} {{ invoice.amount_paid|floatformat:2 }}</strong>
+                </div>
+                <div style="border-top:2px solid var(--gray-200);padding-top:12px;display:flex;justify-content:space-between;">
+                    <strong style="font-size:1rem;">Balance Due</strong>
+                    <strong style="font-size:1.25rem;color:{% if invoice.balance_due > 0 %}var(--danger){% else %}var(--success){% endif %};">
+                        {{ invoice.currency }} {{ invoice.balance_due|floatformat:2 }}
+                    </strong>
+                </div>
+            </div>
+
+            {% if user.is_client and invoice.balance_due > 0 and invoice.status != 'CANCELLED' %}
+            <div style="margin-top:24px;text-align:right;">
+                <button type="button" onclick="initiateSecurePayment()" class="btn btn-primary" style="padding:12px 24px;font-size:1rem;background:var(--blue-500);border-color:var(--blue-500);cursor:pointer;">
+                    💳 Pay Securely
+                </button>
+            </div>
+            {% endif %}
+
+            {% if invoice.payment_reference %}
+            <div style="margin-top:20px;padding:14px;background:#f0fdf4;border-radius:var(--radius-md);font-size:0.85rem;">
+                <strong style="color:var(--success);">Confirmation Reference:</strong> {{ invoice.payment_reference }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+    function initiateSecurePayment() {
+        let paymentHandler = PaystackPop.setup({
+            key: '{{ paystack_public_key }}',
+            email: '{{ user.email }}',
+            amount: {{ invoice.amount }} * 100,
+            currency: '{{ invoice.currency }}',
+            ref: '{{ invoice.invoice_number }}_' + Math.floor((Math.random() * 1000000000) + 1),
+            callback: function(response) {
+                // Payment successful
+                window.location.href = "{% url 'invoice_payment_confirm' %}?reference=" + response.reference;
+            },
+            onClose: function() {
+                // Payment window closed
+            }
+        });
+        paymentHandler.openIframe();
+    }
+</script>
+{% endblock %}

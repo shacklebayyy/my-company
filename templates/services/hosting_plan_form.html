@@ -1,0 +1,65 @@
+{% extends "portal_base.html" %}
+{% block title %}{% if plan %}Edit{% else %}Create{% endif %} Hosting Plan — Admin{% endblock %}
+{% block page_title %}{% if plan %}Edit Plan{% else %}Create New Plan{% endif %}{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>{% if plan %}Edit: {{ plan.name }}{% else %}New Hosting Tier{% endif %}</h1>
+        <p>Configure pricing, features, and visibility of this plan.</p>
+    </div>
+    <a href="{% url 'hosting_plan_manage' %}" class="btn btn-secondary">← Back to List</a>
+</div>
+
+<div class="portal-card" style="max-width:800px;">
+    <div class="portal-card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group" style="margin-bottom:20px;">
+                <label>Plan Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}<div class="form-error" style="color:var(--danger);font-size:0.8rem;margin-top:4px;">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px;">
+                <label>Brief Description</label>
+                {{ form.description }}
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+                <div class="form-group">
+                    <label>Monthly Price (KES)</label>
+                    {{ form.price_monthly }}
+                </div>
+                <div class="form-group">
+                    <label>Yearly Price (KES)</label>
+                    {{ form.price_yearly }}
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px;">
+                <label>Features (One per line)</label>
+                {{ form.features }}
+                <p style="font-size:0.75rem;color:var(--gray-400);margin-top:4px;">These will appear with checkmarks on the client pricing page.</p>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;">
+                <div class="form-group">
+                    <label>Sort Order</label>
+                    {{ form.sort_order }}
+                    <p style="font-size:0.75rem;color:var(--gray-400);margin-top:4px;">Lower numbers appear first on the left.</p>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:25px;">
+                    {{ form.is_active }}
+                    <label style="margin:0;cursor:pointer;">Active (Visible to Clients)</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large" style="width:100%;justify-content:center;">
+                {% if plan %}Update Hosting Plan{% else %}Create Hosting Plan{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

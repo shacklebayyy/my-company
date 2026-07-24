@@ -1,0 +1,122 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ proposal.ref_number }} — Proposal{% endblock %}
+{% block page_title %}Proposal Detail{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>{{ proposal.title }}</h1>
+        <p>{{ proposal.ref_number }} &nbsp;·&nbsp; For request {{ proposal.request.ref_number }}</p>
+    </div>
+    <a href="{% url 'proposal_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="detail-grid">
+    <div>
+        <div class="portal-card" style="margin-bottom:20px;">
+            <div class="portal-card-header"><h3>📋 Scope of Work</h3></div>
+            <div class="portal-card-body">
+                <p style="white-space:pre-wrap;line-height:1.7;color:var(--gray-700);">{{ proposal.scope_of_work }}</p>
+            </div>
+        </div>
+
+        {% if proposal.deliverables %}
+        <div class="portal-card" style="margin-bottom:20px;">
+            <div class="portal-card-header"><h3>✅ Deliverables</h3></div>
+            <div class="portal-card-body">
+                <p style="white-space:pre-wrap;line-height:1.7;color:var(--gray-700);">{{ proposal.deliverables }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if proposal.terms_and_conditions %}
+        <div class="portal-card">
+            <div class="portal-card-header"><h3>📜 Terms & Conditions</h3></div>
+            <div class="portal-card-body">
+                <p style="white-space:pre-wrap;font-size:0.85rem;line-height:1.7;color:var(--gray-600);">{{ proposal.terms_and_conditions }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="detail-meta-card" style="margin-bottom:20px;">
+            <h3 style="font-size:0.9rem;margin-bottom:16px;">Proposal Summary</h3>
+            <div class="meta-row">
+                <span class="meta-label">Status</span>
+                <span class="badge badge-{% if proposal.status == 'ACCEPTED' %}success{% elif proposal.status == 'REJECTED' %}danger{% elif proposal.status == 'SENT' %}warning{% else %}secondary{% endif %}">{{ proposal.get_status_display }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Estimated Cost</span>
+                <strong style="color:var(--navy-900);font-size:1.1rem;">{{ proposal.formatted_cost }}</strong>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Timeline</span>
+                <span class="meta-value">{{ proposal.timeline }}</span>
+            </div>
+            {% if proposal.valid_until %}
+            <div class="meta-row">
+                <span class="meta-label">Valid Until</span>
+                <span class="meta-value">{{ proposal.valid_until|date:"M d, Y" }}</span>
+            </div>
+            {% endif %}
+            <div class="meta-row">
+                <span class="meta-label">Issued</span>
+                <span class="meta-value">{{ proposal.created_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+
+        {% if proposal.status == 'SENT' and user.is_client and proposal.request.client == user %}
+        <div class="portal-card" style="border:2px solid var(--blue-300);">
+            <div class="portal-card-body" style="text-align:center;">
+                <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:20px;">
+                    Review the proposal carefully. Accepting will automatically create your project.
+                </p>
+                <a href="{% url 'proposal_accept' pk=proposal.pk %}" class="btn btn-primary btn-large" style="width:100%;justify-content:center;margin-bottom:10px;">
+                    ✅ Accept Proposal
+                </a>
+                <a href="{% url 'proposal_reject' pk=proposal.pk %}" class="btn btn-secondary" style="width:100%;justify-content:center;color:var(--danger);border-color:var(--danger);">
+                    ✗ Decline
+                </a>
+            </div>
+        </div>
+        {% elif proposal.status == 'DRAFT' and not user.is_client %}
+        <div class="portal-card" style="border:2px dashed var(--blue-300);">
+            <div class="portal-card-body" style="text-align:center;">
+                <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:20px;">
+                    This proposal is currently a draft. Ready to show it to the client?
+                </p>
+                <form action="{% url 'proposal_send' pk=proposal.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-large" style="width:100%;justify-content:center;">
+                        📤 Send to Client
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% elif not user.is_client and proposal.status == 'SENT' %}
+        <div class="portal-card" style="border:1px solid var(--gray-200);">
+            <div class="portal-card-body" style="text-align:center;">
+                <p style="font-size:0.85rem;color:var(--gray-500);margin-bottom:15px;">
+                    Waiting for client acceptance. You can also accept manually if they've approved via other channels.
+                </p>
+                <a href="{% url 'proposal_accept' pk=proposal.pk %}" class="btn btn-secondary" style="width:100%;justify-content:center;font-size:0.85rem;">
+                    ✅ Mark as Accepted (Manual)
+                </a>
+            </div>
+        </div>
+        {% elif proposal.status == 'ACCEPTED' %}
+        <div class="portal-card" style="border:2px solid var(--success);background:#f0fdf4;">
+            <div class="portal-card-body" style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:8px;">🎉</div>
+                <strong style="color:var(--success);">Proposal Accepted</strong>
+                <p style="font-size:0.85rem;color:var(--gray-500);margin-top:8px;">Your project has been created.</p>
+                {% if proposal.project %}
+                <a href="{% url 'project_detail' pk=proposal.project.pk %}" class="btn btn-primary" style="margin-top:12px;">View Project →</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

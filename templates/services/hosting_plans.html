@@ -1,0 +1,76 @@
+{% extends "portal_base.html" %}
+{% block title %}Hosting Plans — Shackle Enterprise{% endblock %}
+{% block page_title %}Cloud Hosting Plans{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Select a Hosting Plan</h1>
+        <p>Managed cloud solutions tailored for your business needs.</p>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:24px;">
+    {% for plan in plans %}
+    <div class="portal-card" style="display:flex;flex-direction:column;border-top:4px solid var(--blue-500);">
+        <div class="portal-card-header" style="text-align:center;">
+            <h2 style="font-size:1.5rem;color:var(--navy-900);">{{ plan.name }}</h2>
+            <div style="margin-top:10px;">
+                <span style="font-size:2rem;font-weight:800;color:var(--blue-500);">{{ plan.currency }} {{ plan.price_monthly }}</span>
+                <span style="color:var(--gray-400);font-size:0.9rem;">/ month</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--gray-500);margin-top:5px;">or {{ plan.currency }} {{ plan.price_yearly }} / year</p>
+        </div>
+        <div class="portal-card-body" style="flex:1;">
+            <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:20px;text-align:center;">{{ plan.description }}</p>
+            
+            <ul style="list-style:none;padding:0;margin:0 0 24px 0;">
+                {% for feature in plan.feature_list %}
+                <li style="margin-bottom:10px;font-size:0.85rem;color:var(--navy-900);display:flex;align-items:center;gap:10px;">
+                    <span style="color:var(--success);">✓</span> {{ feature }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div style="padding:20px;background:var(--gray-50);border-top:1px solid var(--gray-100);text-align:center;">
+            <div style="margin-bottom:15px;display:flex;justify-content:center;gap:10px;">
+                <button type="button" onclick="startSubscription('{{ plan.id }}', 'MONTHLY', {{ plan.price_monthly }})" class="btn btn-primary" style="flex:1;justify-content:center;font-size:0.8rem;">Monthly</button>
+                <button type="button" onclick="startSubscription('{{ plan.id }}', 'YEARLY', {{ plan.price_yearly }})" class="btn btn-secondary" style="flex:1;justify-content:center;font-size:0.8rem;">Yearly (-10%)</button>
+            </div>
+            <p style="font-size:0.7rem;color:var(--gray-400);">Secure processing via encrypted gateway</p>
+        </div>
+    </div>
+    {% empty %}
+    <div class="portal-card" style="grid-column:1/-1;text-align:center;padding:60px;">
+        <p style="color:var(--gray-400);">No hosting plans are currently available. Contact support for a custom quote.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+    function startSubscription(planId, cycle, amount) {
+        let handler = PaystackPop.setup({
+            key: '{{ paystack_public_key }}',
+            email: '{{ user.email }}',
+            amount: amount * 100,
+            currency: 'KES',
+            ref: 'SUB_' + Math.floor((Math.random() * 1000000000) + 1),
+            metadata: {
+                plan_id: planId,
+                cycle: cycle,
+                user_id: '{{ user.id }}'
+            },
+            callback: function(response) {
+                window.location.href = "{% url 'subscription_payment_confirm' %}?reference=" + response.reference;
+            },
+            onClose: function() {
+                // Closed
+            }
+        });
+        handler.openIframe();
+    }
+</script>
+{% endblock %}

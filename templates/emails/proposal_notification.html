@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f9fafb; color: #111827; padding: 20px; line-height: 1.5; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+        .header { background: #0ea5e9; padding: 30px; text-align: center; color: #ffffff; }
+        .content { padding: 30px; }
+        .footer { padding: 20px; background: #f3f4f6; text-align: center; font-size: 12px; color: #6b7280; }
+        .button { display: inline-block; padding: 12px 24px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="margin:0; font-size: 24px;">New Proposal for {{ company_name }}</h1>
+        </div>
+        <div class="content">
+            <p>Hello,</p>
+            <p>Shackle Enterprise has prepared a new service proposal for you: <strong>{{ proposal_title }}</strong>.</p>
+            <p>You can review the full details, discuss requirements, and accept or reject the proposal directly through your client portal.</p>
+            <a href="{{ action_url }}" class="button">Review Proposal Online</a>
+            <p style="margin-top:20px; font-size: 14px; color: #6b7280;">If you have any questions, feel free to reply to this email.</p>
+        </div>
+        <div class="footer">
+            &copy; 2026 Shackle Enterprise. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

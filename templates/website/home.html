@@ -1,0 +1,626 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+    <div class="container nav-container">
+        <a href="{% url 'home' %}" class="logo">
+            <div class="logo-icon">S</div>
+            <span>Shackle Enterprise</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#solutions">Solutions</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#industries">Industries</a></li>
+            <li><a href="{% url 'downloads' %}">Downloads</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="nav-cta" style="display:flex; gap:12px; align-items:center;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'portal_dashboard' %}" class="btn btn-secondary" style="border-radius:100px;">Portal Dashboard</a>
+            {% else %}
+                <a href="{% url 'portal_login' %}" style="color:var(--gray-700); font-weight:600; font-size:0.9rem; text-decoration:none;">Log In</a>
+                <a href="{% url 'portal_register' %}" class="btn btn-secondary" style="border-radius:100px; padding:8px 16px;">Sign Up</a>
+            {% endif %}
+            <a href="#consultation" class="btn btn-primary">Book Consultation</a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+    <ul>
+        <li><a href="#solutions" class="mobile-link">Solutions</a></li>
+        <li><a href="#products" class="mobile-link">Products</a></li>
+        <li><a href="#process" class="mobile-link">Process</a></li>
+        <li><a href="#industries" class="mobile-link">Industries</a></li>
+        <li><a href="{% url 'downloads' %}" class="mobile-link">Downloads</a></li>
+        <li><a href="#contact" class="mobile-link">Contact</a></li>
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'portal_dashboard' %}" class="mobile-link" style="color:var(--blue-600);">Portal Dashboard</a></li>
+        {% else %}
+            <li><a href="{% url 'portal_login' %}" class="mobile-link" style="color:var(--blue-600);">Client Login</a></li>
+        {% endif %}
+        <li><a href="#consultation" class="btn btn-primary mobile-btn">Book Consultation</a></li>
+    </ul>
+</div>
+
+<!-- Hero Section -->
+<section class="hero" id="home">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <div class="hero-badge">Trusted Technology Partner</div>
+                <h1>Technology Expertise for Organizations <span>Without Technical Teams</span></h1>
+                <p class="hero-subtitle">
+                    We help businesses and institutions design, build, deploy, and manage digital systems—so you can
+                    modernize operations without maintaining an internal IT department.
+                </p>
+                <div class="hero-ctas">
+                    <a href="#consultation" class="btn btn-primary btn-large">Book a Consultation</a>
+                    <a href="#solutions" class="btn btn-ghost btn-large">Explore Solutions</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="{{ total_systems }}">{{ total_systems }}+</span>
+                        <span class="stat-label">Systems Deployed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">98%</span>
+                        <span class="stat-label">Client Retention</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">Technical Support</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="dashboard-mockup">
+                    <div class="mockup-header">
+                        <div class="mockup-dot"></div>
+                        <div class="mockup-dot"></div>
+                        <div class="mockup-dot"></div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="mockup-sidebar">
+                            <div class="sidebar-item active"></div>
+                            <div class="sidebar-item"></div>
+                            <div class="sidebar-item"></div>
+                            <div class="sidebar-item"></div>
+                            <div class="sidebar-item"></div>
+                        </div>
+                        <div class="mockup-main">
+                            <div class="mockup-stats-row">
+                                <div class="mini-stat-card">
+                                    <div class="mini-stat-icon blue"></div>
+                                    <div class="mini-stat-bar" style="width:80%"></div>
+                                </div>
+                                <div class="mini-stat-card">
+                                    <div class="mini-stat-icon cyan"></div>
+                                    <div class="mini-stat-bar" style="width:60%"></div>
+                                </div>
+                                <div class="mini-stat-card">
+                                    <div class="mini-stat-icon green"></div>
+                                    <div class="mini-stat-bar" style="width:90%"></div>
+                                </div>
+                            </div>
+                            <div class="mockup-card chart-card">
+                                <div class="chart-bars">
+                                    <div class="bar" style="height:40%"></div>
+                                    <div class="bar" style="height:65%"></div>
+                                    <div class="bar" style="height:50%"></div>
+                                    <div class="bar" style="height:80%"></div>
+                                    <div class="bar" style="height:60%"></div>
+                                    <div class="bar" style="height:90%"></div>
+                                    <div class="bar" style="height:70%"></div>
+                                </div>
+                            </div>
+                            <div class="mockup-card table-card">
+                                <div class="table-row header-row">
+                                    <div class="table-cell label"></div>
+                                    <div class="table-cell value"></div>
+                                    <div class="table-cell badge-cell"></div>
+                                </div>
+                                <div class="table-row">
+                                    <div class="table-cell label"></div>
+                                    <div class="table-cell value short"></div>
+                                    <div class="table-cell badge success"></div>
+                                </div>
+                                <div class="table-row">
+                                    <div class="table-cell label"></div>
+                                    <div class="table-cell value medium"></div>
+                                    <div class="table-cell badge warning"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Floating badges -->
+                <div class="floating-badge badge-1">
+                    <span class="badge-dot green-dot"></span>
+                    <span>System Online</span>
+                </div>
+                <div class="floating-badge badge-2">
+                    <span>📊</span>
+                    <span>98.5% Uptime</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Bar -->
+<div class="trust-bar">
+    <div class="container">
+        <div class="trust-items">
+            <div class="trust-item">
+                <span class="trust-icon">✓</span>
+                <span>End-to-End Technology Delivery</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">✓</span>
+                <span>Secure &amp; Scalable Infrastructure</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">✓</span>
+                <span>Long-Term Technical Support</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">✓</span>
+                <span>Enterprise-Focused Development</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Problem Section -->
+<section class="section problem-section" id="problem">
+    <div class="container">
+        <div class="section-header">
+            <h2>Technology Should Accelerate Your Growth—Not Slow It Down</h2>
+            <p>Many organizations understand the importance of digital transformation but lack the technical
+                expertise to choose, implement, and maintain the right systems.</p>
+        </div>
+        <div class="problem-grid">
+            <div class="problem-card animate-on-scroll">
+                <div class="problem-icon">⚡</div>
+                <h3>Fragmented Systems</h3>
+                <p>Disconnected tools and manual processes create inefficiencies and data silos that hinder
+                    decision-making.</p>
+            </div>
+            <div class="problem-card animate-on-scroll">
+                <div class="problem-icon">🔧</div>
+                <h3>Technical Debt</h3>
+                <p>Poor technology choices lead to costly maintenance, security vulnerabilities, and limited
+                    scalability.</p>
+            </div>
+            <div class="problem-card animate-on-scroll">
+                <div class="problem-icon">💼</div>
+                <h3>Resource Constraints</h3>
+                <p>Hiring and retaining technical talent is expensive. Most organizations need expertise without the
+                    overhead.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Solutions Section -->
+<section class="section solutions-section" id="solutions">
+    <div class="container">
+        <div class="section-header">
+            <h2>Comprehensive Technology Solutions</h2>
+            <p>From custom software to managed infrastructure, we provide complete technology services tailored to
+                your operational needs.</p>
+        </div>
+        <div class="solutions-grid">
+            <div class="solution-card animate-on-scroll" onclick="selectService('custom_software')">
+                <div class="solution-icon">💻</div>
+                <h3>Custom Software Development</h3>
+                <p>Tailored software solutions designed around your business operations, workflows, and growth objectives.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-ghost btn-small">Inquire Now →</a></div>
+            </div>
+            <div class="solution-card animate-on-scroll" onclick="selectService('enterprise_systems')">
+                <div class="solution-icon">🏢</div>
+                <h3>Enterprise Systems</h3>
+                <p>ERP, CRM, HR, payroll, procurement, inventory, and institutional management platforms.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-ghost btn-small">Inquire Now →</a></div>
+            </div>
+            <div class="solution-card animate-on-scroll" onclick="selectService('utility_billing')">
+                <div class="solution-icon">💧</div>
+                <h3>Utility &amp; Billing Systems</h3>
+                <p>Advanced water billing, meter reading, automated invoicing, and revenue collection platforms.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-ghost btn-small">Inquire Now →</a></div>
+            </div>
+            <div class="solution-card animate-on-scroll" onclick="selectService('website_portal')">
+                <div class="solution-icon">🌐</div>
+                <h3>Website &amp; Portal Development</h3>
+                <p>Professional corporate websites, portals, booking systems, and e-commerce platforms.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-ghost btn-small">Inquire Now →</a></div>
+            </div>
+            <div class="solution-card animate-on-scroll" onclick="selectService('hosting_infrastructure')">
+                <div class="solution-icon">☁️</div>
+                <h3>Hosting &amp; Infrastructure</h3>
+                <p>Managed cloud hosting, VPS deployment, server management, backups, and email solutions.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-ghost btn-small">Inquire Now →</a></div>
+            </div>
+            <div class="solution-card animate-on-scroll" onclick="selectService('consulting_advisory')">
+                <div class="solution-icon">📊</div>
+                <h3>Consulting &amp; Advisory</h3>
+                <p>Technology audits, architecture planning, digital transformation consulting, and strategy.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-ghost btn-small">Inquire Now →</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section class="section products-section" id="products">
+    <div class="container">
+        <div class="section-header">
+            <h2>Proven Platforms Ready for Deployment</h2>
+            <p style="color: var(--gray-300);">Industry-specific solutions built on years of operational expertise.</p>
+        </div>
+        <div class="products-grid">
+            <div class="product-card animate-on-scroll" onclick="selectService('utility_billing')" style="cursor:pointer;">
+                <span class="product-badge">Utilities</span>
+                <h3>Shackle WaterSuite</h3>
+                <p>Comprehensive water billing and utility management platform featuring automated billing, meter reading, and customer portals.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-primary btn-small">Get Started →</a></div>
+            </div>
+            <div class="product-card animate-on-scroll" onclick="selectService('enterprise_systems')" style="cursor:pointer;">
+                <span class="product-badge">Enterprise</span>
+                <h3>Shackle ERP Core</h3>
+                <p>Modular ERP platform for finance, HR, inventory, procurement, and operational management.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-primary btn-small">Get Started →</a></div>
+            </div>
+            <div class="product-card animate-on-scroll" onclick="selectService('other')" style="cursor:pointer;">
+                <span class="product-badge">Education</span>
+                <h3>Shackle SchoolSuite</h3>
+                <p>Digital management platform for schools, institutions, and educational organizations.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-primary btn-small">Get Started →</a></div>
+            </div>
+            <div class="product-card animate-on-scroll" onclick="selectService('other')" style="cursor:pointer;">
+                <span class="product-badge">Healthcare</span>
+                <h3>Shackle HealthSuite</h3>
+                <p>Integrated management solution for clinics, hospitals, and healthcare providers.</p>
+                <div style="margin-top:20px;"><a href="#consultation" class="btn btn-primary btn-small">Get Started →</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process Section -->
+<section class="section process-section" id="process">
+    <div class="container">
+        <div class="section-header">
+            <h2>Our Delivery Process</h2>
+            <p>A proven methodology that ensures successful implementation and long-term success.</p>
+        </div>
+        <div class="process-steps">
+            <div class="process-step animate-on-scroll">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Discovery</h4>
+                    <p>We assess your challenges, goals, and operational needs.</p>
+                </div>
+            </div>
+            <div class="process-step animate-on-scroll">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Planning</h4>
+                    <p>We design the right technical approach and strategy.</p>
+                </div>
+            </div>
+            <div class="process-step animate-on-scroll">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Development</h4>
+                    <p>We build or configure your systems to specification.</p>
+                </div>
+            </div>
+            <div class="process-step animate-on-scroll">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>Deployment</h4>
+                    <p>We launch your solution and train your team.</p>
+                </div>
+            </div>
+            <div class="process-step animate-on-scroll">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>Support</h4>
+                    <p>We maintain, optimize, and improve over time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Industries Section -->
+<section class="section industries-section" id="industries">
+    <div class="container">
+        <div class="section-header">
+            <h2>Industries We Support</h2>
+            <p>Specialized expertise across key sectors.</p>
+        </div>
+        <div class="industries-grid">
+            <div class="industry-card animate-on-scroll" onclick="selectService('utility_billing')">
+                <div class="industry-icon">💧</div>
+                <h4>Utilities &amp; Water</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('other')">
+                <div class="industry-icon">🎓</div>
+                <h4>Education</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('other')">
+                <div class="industry-icon">🏥</div>
+                <h4>Healthcare</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('enterprise_systems')">
+                <div class="industry-icon">🏛️</div>
+                <h4>Government</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('enterprise_systems')">
+                <div class="industry-icon">🤝</div>
+                <h4>NGOs</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('enterprise_systems')">
+                <div class="industry-icon">🏪</div>
+                <h4>Retail</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('custom_software')">
+                <div class="industry-icon">🏭</div>
+                <h4>SMEs</h4>
+            </div>
+            <div class="industry-card animate-on-scroll" onclick="selectService('custom_software')">
+                <div class="industry-icon">📦</div>
+                <h4>Distribution</h4>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Consultation Booking Section -->
+<section class="section consultation-section" id="consultation">
+    <div class="container">
+        <div class="section-header">
+            <h2>Book a Free Consultation</h2>
+            <p>Tell us about your needs and we'll schedule a strategy session to explore how we can help.</p>
+        </div>
+        <div class="form-card">
+            <form method="post" action="{% url 'book_consultation' %}" id="consultation-form">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ consult_form.name.id_for_label }}">{{ consult_form.name.label }}</label>
+                        {{ consult_form.name }}
+                        {% if consult_form.name.errors %}
+                            <span class="form-error">{{ consult_form.name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ consult_form.email.id_for_label }}">{{ consult_form.email.label }}</label>
+                        {{ consult_form.email }}
+                        {% if consult_form.email.errors %}
+                            <span class="form-error">{{ consult_form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ consult_form.phone.id_for_label }}">{{ consult_form.phone.label }}</label>
+                        {{ consult_form.phone }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ consult_form.organization.id_for_label }}">{{ consult_form.organization.label }}</label>
+                        {{ consult_form.organization }}
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="{{ consult_form.service_interest.id_for_label }}">{{ consult_form.service_interest.label }}</label>
+                        {{ consult_form.service_interest }}
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="{{ consult_form.message.id_for_label }}">{{ consult_form.message.label }}</label>
+                        {{ consult_form.message }}
+                        {% if consult_form.message.errors %}
+                            <span class="form-error">{{ consult_form.message.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="form-submit">
+                    <button type="submit" class="btn btn-primary btn-large" id="consult-submit-btn">
+                        Schedule My Consultation →
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Build the Right Technology Foundation for Your Organization</h2>
+            <p>Whether you need software, systems, infrastructure, or strategic technical guidance, Shackle
+                Enterprise is ready to help.</p>
+            <a href="#consultation" class="btn btn-primary btn-large">Schedule a Consultation Today</a>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="section contact-section" id="contact">
+    <div class="container">
+        <div class="contact-grid">
+            <div class="contact-info">
+                <h2>Get In Touch</h2>
+                <p>Have a quick question or want to reach out directly? We're here to help.</p>
+                <div class="contact-details">
+                    <div class="contact-detail">
+                        <span class="contact-icon">📧</span>
+                        <div>
+                            <strong>Email</strong>
+                            <span>enterpriceshackle@gmail.com</span>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <span class="contact-icon">📞</span>
+                        <div>
+                            <strong>Phone</strong>
+                            <span>+254 769 228 328</span>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <span class="contact-icon">📍</span>
+                        <div>
+                            <strong>Location</strong>
+                            <span>Nairobi, Kenya</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-card contact-form-card">
+                <form method="post" action="{% url 'contact' %}" id="contact-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="{{ contact_form.name.id_for_label }}">{{ contact_form.name.label }}</label>
+                        {{ contact_form.name }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ contact_form.email.id_for_label }}">{{ contact_form.email.label }}</label>
+                        {{ contact_form.email }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ contact_form.subject.id_for_label }}">{{ contact_form.subject.label }}</label>
+                        {{ contact_form.subject }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ contact_form.message.id_for_label }}">{{ contact_form.message.label }}</label>
+                        {{ contact_form.message }}
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="contact-submit-btn" style="width:100%">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="{% url 'home' %}" class="logo">
+                    <div class="logo-icon">S</div>
+                    <span>Shackle Enterprise</span>
+                </a>
+                <p>Your outsourced technology department. We help organizations without technical teams design,
+                    build, and manage digital systems.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="LinkedIn">in</a>
+                    <a href="#" aria-label="X / Twitter">X</a>
+                    <a href="#" aria-label="Facebook">f</a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Solutions</h4>
+                <ul>
+                    <li><a href="#solutions">Custom Software</a></li>
+                    <li><a href="#solutions">Enterprise Systems</a></li>
+                    <li><a href="#solutions">Utility Platforms</a></li>
+                    <li><a href="#solutions">Cloud Infrastructure</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Products</h4>
+                <ul>
+                    <li><a href="#products">WaterSuite</a></li>
+                    <li><a href="#products">ERP Core</a></li>
+                    <li><a href="#products">SchoolSuite</a></li>
+                    <li><a href="#products">HealthSuite</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Case Studies</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} Shackle Enterprise. All rights reserved.</p>
+            <div>
+                <a href="#" style="color: var(--gray-500); text-decoration: none; margin-right: 24px;">Privacy Policy</a>
+                <a href="#" style="color: var(--gray-500); text-decoration: none;">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Service selection logic
+    function selectService(serviceValue) {
+        const select = document.querySelector('select[name="service_interest"]');
+        const formSection = document.getElementById('consultation');
+        
+        if (select) {
+            select.value = serviceValue;
+            // Visual feedback
+            select.style.borderColor = 'var(--blue-500)';
+            select.style.background = '#f0f9ff';
+            setTimeout(() => {
+                select.style.borderColor = '';
+                select.style.background = '';
+            }, 2000);
+        }
+        
+        if (formSection) {
+            formSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    // Stats counter animation
+    const stats = document.querySelectorAll('.stat-number');
+    const observerOptions = {
+        threshold: 0.5
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = parseInt(entry.target.getAttribute('data-target'));
+                let count = 0;
+                const duration = 2000;
+                const increment = target / (duration / 16);
+                
+                const timer = setInterval(() => {
+                    count += increment;
+                    if (count >= target) {
+                        entry.target.innerText = target + '+';
+                        clearInterval(timer);
+                    } else {
+                        entry.target.innerText = Math.floor(count) + '+';
+                    }
+                }, 16);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    stats.forEach(s => observer.observe(s));
+</script>
+{% endblock %}

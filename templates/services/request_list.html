@@ -1,0 +1,73 @@
+{% extends "portal_base.html" %}
+{% block title %}Service Requests — Shackle Enterprise{% endblock %}
+{% block page_title %}Service Requests{% endblock %}
+{% block breadcrumb %}Portal / Service Requests{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Service Requests</h1>
+        <p>Track all your submitted requests and their current status.</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'request_create' %}" class="btn btn-primary">+ New Request</a>
+    </div>
+</div>
+
+<!-- Status filter -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+    <a href="{% url 'request_list' %}" class="btn {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}" style="padding:6px 14px;font-size:0.8rem;">All</a>
+    {% for val, label in status_choices %}
+    <a href="?status={{ val }}" class="btn {% if status_filter == val %}btn-primary{% else %}btn-secondary{% endif %}" style="padding:6px 14px;font-size:0.8rem;">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<div class="portal-card">
+    {% if requests %}
+    <div style="padding:0;">
+        <table class="portal-table">
+            <thead>
+                <tr>
+                    <th>Ref</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td><code style="font-size:0.78rem;background:var(--gray-100);padding:2px 6px;border-radius:4px;">{{ req.ref_number }}</code></td>
+                    <td>
+                        <strong style="font-size:0.87rem;color:var(--navy-900);">{{ req.title|truncatechars:50 }}</strong>
+                        {% if not user.is_client %}
+                        <div style="font-size:0.72rem;color:var(--gray-400);">{{ req.client.get_full_name }} · {{ req.company.name }}</div>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:0.82rem;">{{ req.category.name|default:"—" }}</td>
+                    <td>
+                        <span class="badge badge-{% if req.urgency == 'HIGH' or req.urgency == 'CRITICAL' %}danger{% elif req.urgency == 'MEDIUM' %}warning{% else %}secondary{% endif %}">
+                            {{ req.urgency }}
+                        </span>
+                    </td>
+                    <td><span class="badge badge-{{ req.status_badge }}">{{ req.get_status_display }}</span></td>
+                    <td style="font-size:0.82rem;color:var(--gray-500);">{{ req.created_at|date:"M d, Y" }}</td>
+                    <td><a href="{% url 'request_detail' pk=req.pk %}" class="btn btn-secondary" style="padding:5px 12px;font-size:0.78rem;">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <h3>No service requests yet</h3>
+        <p>Submit a request to get started with a new project or service.</p>
+        <a href="{% url 'request_create' %}" class="btn btn-primary">Submit a Request</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

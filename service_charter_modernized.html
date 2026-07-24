@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiamumbi Water Trust | Citizen Service Delivery Charter</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #e0f2fe;
+            --accent: #38bdf8;
+            --navy: #0f172a;
+            --slate: #475569;
+            --ghost-white: #f8fafc;
+            --white: #ffffff;
+            --shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--ghost-white);
+            color: var(--navy);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 100px 20px 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cubes.png');
+            opacity: 0.1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: -40px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Meta Bar */
+        .meta-bar {
+            background: var(--white);
+            padding: 24px 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            animation: slideIn 1s ease 0.6s both;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--slate);
+        }
+
+        .meta-item i {
+            color: var(--primary);
+            width: 18px;
+        }
+
+        .meta-item strong {
+            color: var(--navy);
+        }
+
+        /* Main Section */
+        .card-section {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* Table Design */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--slate);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 20px;
+            background: var(--ghost-white);
+            border-top: 1px solid transparent;
+            border-bottom: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        td:first-child {
+            border-left: 1px solid transparent;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        td:last-child {
+            border-right: 1px solid transparent;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        tr:hover td {
+            background: var(--primary-light);
+            border-color: rgba(2, 132, 199, 0.1);
+            transform: scale(1.002);
+        }
+
+        .charge-badge {
+            background: var(--navy);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .timeline-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+
+        /* Commitment Grid */
+        .commitment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .commitment-card {
+            background: var(--ghost-white);
+            padding: 30px;
+            border-radius: 20px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            text-align: center;
+        }
+
+        .commitment-card:hover {
+            background: var(--white);
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow);
+            transform: translateY(-5px);
+        }
+
+        .commitment-card i {
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .commitment-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Contact Section */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .contact-card {
+            background: var(--navy);
+            color: var(--white);
+            padding: 35px;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-card.secondary {
+            background: var(--ghost-white);
+            color: var(--navy);
+            border: 1px solid var(--primary-light);
+        }
+
+        .contact-card h3 {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .info-row i {
+            color: var(--accent);
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .info-row div p {
+            font-size: 15px;
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--navy);
+            color: var(--white);
+            text-align: center;
+            padding: 60px 20px;
+            margin-top: 60px;
+        }
+
+        .footer-logo {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .footer-copy {
+            font-size: 14px;
+            opacity: 0.6;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .meta-bar { padding: 20px; flex-direction: column; align-items: flex-start; }
+            .card-section { padding: 25px; }
+            th { display: none; }
+            td { display: block; border: none !important; padding: 10px 20px; }
+            td:first-child { padding-top: 20px; font-size: 18px; }
+            td:last-child { padding-bottom: 20px; }
+            td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 11px;
+                text-transform: uppercase;
+                color: var(--slate);
+                margin-bottom: 4px;
+                font-weight: 600;
+            }
+            .timeline-badge { width: 100%; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 10px; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">Official Service Charter</div>
+            <h1>KIAMUMBI WATER TRUST</h1>
+            <p>Committed to providing clean, safe, and sustainable water solutions through integrity, innovation, and community-first service.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        
+        <div class="meta-bar">
+            <div class="meta-item">
+                <i data-lucide="info"></i>
+                <span><strong>Version:</strong> 1.0 (Standard)</span>
+            </div>
+            <div class="meta-item">
+                <i data-lucide="calendar"></i>
+                <span><strong>Last Updated:</strong> April 2026</span>
+            </div>
+            <div class="meta-item">
+                <i data-lucide="activity"></i>
+                <span><strong>Status:</strong> Operational Normal</span>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <div class="section-header">
+                <div class="section-icon"><i data-lucide="clipboard-list"></i></div>
+                <h2>Service Delivery Standards</h2>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Service Rendered</th>
+                            <th>Requirements</th>
+                            <th>Charges (KSh)</th>
+                            <th>Timeline</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="No.">1</td>
+                            <td data-label="Service">New Water Connection (Domestic)</td>
+                            <td data-label="Requirements">ID, KRA PIN, Ownership Proof</td>
+                            <td data-label="Charges"><span class="charge-badge">12,200</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="clock"></i> 3 Days</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">2</td>
+                            <td data-label="Service">New Water Connection (Commercial)</td>
+                            <td data-label="Requirements">ID, KRA PIN, Permit, Premises Proof</td>
+                            <td data-label="Charges"><span class="charge-badge">23,200</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="clock"></i> 3 Days</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">3</td>
+                            <td data-label="Service">Change of Tenancy</td>
+                            <td data-label="Requirements">Copy of ID & KRA PIN</td>
+                            <td data-label="Charges"><span class="charge-badge">3,000</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="clock"></i> 12 Hours</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">4</td>
+                            <td data-label="Service">Water Reconnection</td>
+                            <td data-label="Requirements">Clearance & Fee Payment</td>
+                            <td data-label="Charges"><span class="charge-badge">1,000</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="clock"></i> 12 Hours</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">5</td>
+                            <td data-label="Service">Meter Testing/Calibration</td>
+                            <td data-label="Requirements">Formal Request & Payment</td>
+                            <td data-label="Charges"><span class="charge-badge">500</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="clock"></i> 3 Days</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">6</td>
+                            <td data-label="Service">Customer Enquiries</td>
+                            <td data-label="Requirements">Direct Request</td>
+                            <td data-label="Charges"><span class="charge-badge">Free</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="message-square"></i> 15 Mins - 7 Days</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">7</td>
+                            <td data-label="Service">Complaint Resolution</td>
+                            <td data-label="Requirements">Lodge Formally</td>
+                            <td data-label="Charges"><span class="charge-badge">Free</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="check-circle-2"></i> 21 Days</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="No.">8</td>
+                            <td data-label="Service">Refund of Deposit</td>
+                            <td data-label="Requirements">Account Closure Request</td>
+                            <td data-label="Charges"><span class="charge-badge">Free</span></td>
+                            <td data-label="Timeline"><span class="timeline-badge"><i data-lucide="refresh-cw"></i> 7 Days</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <div class="section-header">
+                <div class="section-icon"><i data-lucide="shield-check"></i></div>
+                <h2>Our Service Commitment</h2>
+            </div>
+            <div class="commitment-grid">
+                <div class="commitment-card">
+                    <i data-lucide="timer" size="32"></i>
+                    <h4>Timely Response</h4>
+                </div>
+                <div class="commitment-card">
+                    <i data-lucide="user-check" size="32"></i>
+                    <h4>Professionalism</h4>
+                </div>
+                <div class="commitment-card">
+                    <i data-lucide="eye" size="32"></i>
+                    <h4>Transparency</h4>
+                </div>
+                <div class="commitment-card">
+                    <i data-lucide="trending-up" size="32"></i>
+                    <h4>Continuous Growth</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-card">
+                <h3><i data-lucide="headphones"></i> Customer Support</h3>
+                <div class="contact-info">
+                    <div class="info-row">
+                        <i data-lucide="map-pin"></i>
+                        <div>
+                            <strong>P.O. Box 65516-0607</strong>
+                            <p>Kamiti, Nairobi</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i data-lucide="phone"></i>
+                        <div>
+                            <strong>+254 729 573 889</strong>
+                            <p>Mon - Fri, 8AM - 5PM</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i data-lucide="mail"></i>
+                        <div>
+                            <strong>info@kwater.co.ke</strong>
+                            <p>Official Correspondence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-card secondary">
+                <h3><i data-lucide="landmark"></i> External Oversight</h3>
+                <div class="contact-info">
+                    <div class="info-row">
+                        <i data-lucide="building"></i>
+                        <div>
+                            <strong>CAJ (Ombudsman)</strong>
+                            <p>Commission on Administrative Justice</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i data-lucide="phone-call"></i>
+                        <div>
+                            <strong>+254 020 2270000</strong>
+                            <p>National Inquiry Line</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i data-lucide="external-link"></i>
+                        <div>
+                            <strong>info@ombudsman.go.ke</strong>
+                            <p>Online Reporting Portal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <span class="footer-logo">KIAMUMBI WATER TRUST</span>
+        <p class="footer-copy">© 2026 Kiamumbi Water Trust — Clean Water. Better Life.</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

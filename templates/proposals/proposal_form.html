@@ -1,0 +1,77 @@
+{% extends "portal_base.html" %}
+{% block title %}Create Proposal — Shackle Enterprise{% endblock %}
+{% block page_title %}Create Proposal{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Draft Proposal</h1>
+        <p>Creating proposal for request: {{ req.ref_number }} ({{ req.title }})</p>
+    </div>
+    <a href="{% url 'request_detail' pk=req.pk %}" class="btn btn-secondary">← Back to Request</a>
+</div>
+
+<div class="portal-card" style="max-width:800px;">
+    <div class="portal-card-header">
+        <h3>Proposal Details</h3>
+    </div>
+    <div class="portal-card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div style="background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:16px;">
+                    Please correct the errors below.
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}<span class="form-error" style="color:var(--danger);font-size:0.78rem;">{{ form.title.errors.0 }}</span>{% endif %}
+            </div>
+            
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Scope of Work</label>
+                {{ form.scope_of_work }}
+            </div>
+
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Deliverables</label>
+                {{ form.deliverables }}
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px;">
+                <div class="form-group">
+                    <label>Timeline</label>
+                    {{ form.timeline }}
+                </div>
+                <div class="form-group">
+                    <label>Valid Until</label>
+                    {{ form.valid_until }}
+                    {% if form.valid_until.errors %}<span class="form-error" style="color:var(--danger);font-size:0.78rem;">{{ form.valid_until.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px;">
+                <div class="form-group">
+                    <label>Currency</label>
+                    {{ form.currency }}
+                    {% if form.currency.errors %}<span class="form-error" style="color:var(--danger);font-size:0.78rem;">{{ form.currency.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label>Estimated Cost</label>
+                    {{ form.estimated_cost }}
+                    {% if form.estimated_cost.errors %}<span class="form-error" style="color:var(--danger);font-size:0.78rem;">{{ form.estimated_cost.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:24px;">
+                <label>Terms & Conditions</label>
+                {{ form.terms_and_conditions }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large" style="width:100%;justify-content:center;">Save Draft →</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

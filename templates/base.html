@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="5YzjBdX61P8y00IXz3r-fLkO-W0gYQWJilZWcZFn0mw" />
+    <title>{% block title %}{{ page_title|default:"Shackle Enterprise | Private Software Company & AI Solutions" }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ meta_description|default:"Shackle Enterprise is a private software company providing end-to-end technology expertise, AI solutions, and software development for organizations." }}{% endblock %}">
+    <meta name="keywords" content="Shackle, Shackle Enterprise, software company, private software company, AI, artificial intelligence, tech consulting, software development">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <link rel="shortcut icon" href="{% static 'images/logo.png' %}">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:title" content="{% block og_title %}{{ page_title|default:"Shackle Enterprise | Private Software Company & AI Solutions" }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ meta_description|default:"Shackle Enterprise is a private software company providing end-to-end technology expertise, AI solutions, and software development for organizations." }}{% endblock %}">
+    <meta property="og:image" content="{% static 'images/og-image.jpg' %}">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
+    <meta property="twitter:title" content="{% block twitter_title %}{{ page_title|default:"Shackle Enterprise" }}{% endblock %}">
+    <meta property="twitter:description" content="{% block twitter_description %}{{ meta_description|default:"Shackle Enterprise provides end-to-end technology expertise." }}{% endblock %}">
+    <meta property="twitter:image" content="{% static 'images/og-image.jpg' %}">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Shackle Enterprise",
+      "alternateName": "Shackle",
+      "description": "Private software company specializing in software development, AI solutions, and technology consulting.",
+      "image": "{% static 'images/logo.png' %}",
+      "@id": "",
+      "url": "https://shackleenterprise.shop",
+      "telephone": "+254 769 228 328",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Nairobi",
+        "addressCountry": "KE"
+      },
+      "sameAs": [
+        "https://linkedin.com/company/shackle-enterprise"
+      ]
+    }
+    </script>
+
+    <!-- Preconnect for Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="messages-container" id="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="alert">
+            {{ message }}
+            <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <!-- Main JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

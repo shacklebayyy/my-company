@@ -1,0 +1,163 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ req.ref_number }} — Shackle Enterprise{% endblock %}
+{% block page_title %}Request Detail{% endblock %}
+{% block breadcrumb %}Portal / Requests / {{ req.ref_number }}{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>{{ req.title }}</h1>
+        <p>{{ req.ref_number }} &nbsp;·&nbsp; Submitted {{ req.created_at|date:"M d, Y" }}</p>
+    </div>
+    <a href="{% url 'request_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="detail-grid">
+
+    <!-- Main content -->
+    <div>
+        <!-- Description -->
+        <div class="portal-card" style="margin-bottom:20px;">
+            <div class="portal-card-header"><h3>📝 Request Description</h3></div>
+            <div class="portal-card-body">
+                <p style="white-space:pre-wrap;line-height:1.7;color:var(--gray-700);">{{ req.description }}</p>
+                {% if req.attachment %}
+                <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--gray-100);">
+                    <a href="{{ req.attachment.url }}" class="btn btn-secondary" style="font-size:0.82rem;padding:6px 14px;" download>
+                        📎 View Attachment
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Message Thread -->
+        <div class="portal-card">
+            <div class="portal-card-header">
+                <h3>💬 Discussion</h3>
+                <span style="font-size:0.8rem;color:var(--gray-500);">{{ comments|length }} message{{ comments|length|pluralize }}</span>
+            </div>
+            <div class="portal-card-body">
+                {% if comments %}
+                <div class="message-thread" id="message-thread">
+                    {% for comment in comments %}
+                    <div class="message-bubble {% if comment.sender == user %}mine{% endif %}">
+                        <div class="message-avatar">
+                            {{ comment.sender.first_name|first|upper }}{{ comment.sender.last_name|first|upper }}
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;color:var(--gray-500);margin-bottom:4px;{% if comment.sender == user %}text-align:right;{% endif %}">
+                                {{ comment.sender.get_full_name }} · {{ comment.created_at|date:"M d, H:i" }}
+                            </div>
+                            <div class="message-content">{{ comment.message }}</div>
+                            {% if comment.attachment %}
+                            <div style="margin-top:8px;">
+                                <a href="{{ comment.attachment.url }}" style="font-size:0.75rem;color:var(--blue-400);" download>📎 Attachment</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:24px;color:var(--gray-400);font-size:0.875rem;">
+                    No messages yet. Start the conversation below.
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" style="margin-top:16px;border-top:1px solid var(--gray-100);padding-top:16px;">
+                    {% csrf_token %}
+                    <div class="form-group" style="margin-bottom:12px;">
+                        {{ comment_form.message }}
+                    </div>
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <div style="flex:1;">{{ comment_form.attachment }}</div>
+                        <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Send →</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Meta Panel -->
+    <div>
+        <div class="detail-meta-card" style="margin-bottom:20px;">
+            <h3 style="font-size:0.9rem;margin-bottom:16px;color:var(--navy-900);">Request Info</h3>
+            <div class="meta-row">
+                <span class="meta-label">Status</span>
+                {% if not user.is_client %}
+                <form method="post" action="{% url 'request_status_update' pk=req.pk %}" style="display:flex;gap:8px;align-items:center;">
+                    {% csrf_token %}
+                    <select name="status" class="form-input" style="padding:4px;font-size:0.8rem;width:auto;" onchange="this.form.submit()">
+                        <option value="PENDING" {% if req.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                        <option value="IN_REVIEW" {% if req.status == 'IN_REVIEW' %}selected{% endif %}>In Review</option>
+                        <option value="PROPOSAL_READY" {% if req.status == 'PROPOSAL_READY' %}selected{% endif %}>Proposal Ready</option>
+                        <option value="ACCEPTED" {% if req.status == 'ACCEPTED' %}selected{% endif %}>Accepted</option>
+                        <option value="REJECTED" {% if req.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                        <option value="COMPLETED" {% if req.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                    </select>
+                </form>
+                {% else %}
+                <span class="badge badge-{{ req.status_badge }}">{{ req.get_status_display }}</span>
+                {% endif %}
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Category</span>
+                <span class="meta-value">{{ req.category.name|default:"—" }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Urgency</span>
+                <span class="badge badge-{% if req.urgency == 'HIGH' or req.urgency == 'CRITICAL' %}danger{% elif req.urgency == 'MEDIUM' %}warning{% else %}secondary{% endif %}">{{ req.urgency }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Budget</span>
+                <span class="meta-value">{{ req.budget_range|default:"Not specified" }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Company</span>
+                <span class="meta-value">{{ req.company.name }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Submitted</span>
+                <span class="meta-value">{{ req.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Last Update</span>
+                <span class="meta-value">{{ req.updated_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+
+        {% if req.proposal %}
+        <div class="detail-meta-card">
+            <h3 style="font-size:0.9rem;margin-bottom:16px;">📄 Proposal Available</h3>
+            <p style="font-size:0.85rem;color:var(--gray-600);margin-bottom:16px;">
+                A proposal has been prepared for this request.
+            </p>
+            <a href="{% url 'proposal_detail' pk=req.proposal.pk %}" class="btn btn-primary" style="width:100%;justify-content:center;">
+                View Proposal
+            </a>
+        </div>
+        {% elif not user.is_client %}
+        <div class="detail-meta-card" style="border:2px dashed var(--blue-300);">
+            <h3 style="font-size:0.9rem;margin-bottom:16px;">📄 Create Proposal</h3>
+            <p style="font-size:0.85rem;color:var(--gray-600);margin-bottom:16px;">
+                Draft a new proposal to send to the client.
+            </p>
+            <a href="{% url 'proposal_create_for_request' request_id=req.pk %}" class="btn btn-primary" style="width:100%;justify-content:center;">
+                + Create Proposal
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% block extra_js %}
+<script>
+    // Scroll to bottom of message thread
+    const thread = document.getElementById('message-thread');
+    if (thread) thread.scrollTop = thread.scrollHeight;
+</script>
+{% endblock %}
+
+{% endblock %}

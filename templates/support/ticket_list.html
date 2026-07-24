@@ -1,0 +1,54 @@
+{% extends "portal_base.html" %}
+{% block title %}Support Center — Shackle Enterprise{% endblock %}
+{% block page_title %}Support Center{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div><h1>Support Center</h1><p>Get help with your projects and services.</p></div>
+    <div class="page-header-actions">
+        <a href="{% url 'ticket_create' %}" class="btn btn-primary">+ Open Ticket</a>
+    </div>
+</div>
+
+<div class="portal-card">
+    {% if tickets %}
+    <table class="portal-table">
+        <thead>
+            <tr>
+                <th>Ticket #</th>
+                <th>Subject</th>
+                {% if not user.is_client %}<th>Client</th>{% endif %}
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Replies</th>
+                <th>Date</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td><code style="font-size:0.78rem;background:var(--gray-100);padding:2px 6px;border-radius:4px;">{{ ticket.ticket_number }}</code></td>
+                <td>
+                    <strong style="font-size:0.87rem;color:var(--navy-900);">{{ ticket.subject|truncatechars:50 }}</strong>
+                </td>
+                {% if not user.is_client %}<td style="font-size:0.82rem;">{{ ticket.client.get_full_name }}</td>{% endif %}
+                <td><span class="badge badge-{% if ticket.priority == 'CRITICAL' or ticket.priority == 'HIGH' %}danger{% elif ticket.priority == 'MEDIUM' %}warning{% else %}secondary{% endif %}">{{ ticket.priority }}</span></td>
+                <td><span class="badge badge-{{ ticket.status_badge }}">{{ ticket.get_status_display }}</span></td>
+                <td style="font-size:0.82rem;color:var(--gray-500);">{{ ticket.reply_count }}</td>
+                <td style="font-size:0.82rem;color:var(--gray-500);">{{ ticket.created_at|date:"M d, Y" }}</td>
+                <td><a href="{% url 'ticket_detail' pk=ticket.pk %}" class="btn btn-secondary" style="padding:5px 12px;font-size:0.78rem;">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🎧</div>
+        <h3>No support tickets</h3>
+        <p>Open a ticket if you need help with any of your services or projects.</p>
+        <a href="{% url 'ticket_create' %}" class="btn btn-primary">Open a Ticket</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

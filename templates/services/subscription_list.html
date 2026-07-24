@@ -1,0 +1,54 @@
+{% extends "portal_base.html" %}
+{% block title %}Active Hosting Subscribers — Admin{% endblock %}
+{% block page_title %}Hosting Activity{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>Active Subscribers</h1>
+        <p>Real-time view of all clients with active cloud hosting subscriptions.</p>
+    </div>
+</div>
+
+<div class="portal-card">
+    <div class="portal-card-body" style="padding:0;">
+        <table class="portal-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Plan</th>
+                    <th>Cycle</th>
+                    <th>Amount</th>
+                    <th>Next Bill</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td>
+                        <div style="font-weight:700;color:var(--navy-900);">{{ sub.user.get_full_name }}</div>
+                        <div style="font-size:0.75rem;color:var(--gray-400);">{{ sub.user.email }}</div>
+                    </td>
+                    <td><strong>{{ sub.plan.name }}</strong></td>
+                    <td><span class="badge badge-info">{{ sub.get_billing_cycle_display }}</span></td>
+                    <td>{{ sub.plan.currency }} {{ sub.amount }}</td>
+                    <td>{{ sub.next_billing_date|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="badge badge-{% if sub.status == 'ACTIVE' %}success{% elif sub.status == 'PAST_DUE' %}danger{% else %}secondary{% endif %}">
+                            {{ sub.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="font-size:0.8rem;color:var(--gray-500);">{{ sub.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center;padding:40px;color:var(--gray-400);">No active subscriptions logged yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

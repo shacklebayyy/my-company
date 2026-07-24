@@ -1,0 +1,200 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ project.name }} — Shackle Enterprise{% endblock %}
+{% block page_title %}Project Tracker{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>{{ project.name }}</h1>
+        <p>{{ project.ref_number }} &nbsp;·&nbsp; {{ project.company.name }}</p>
+    </div>
+    <a href="{% url 'project_list' %}" class="btn btn-secondary">← Projects</a>
+</div>
+
+<!-- Project Overview -->
+<div style="display:grid;grid-template-columns:1fr 320px;gap:24px;margin-bottom:28px;">
+    <div class="portal-card">
+        <div class="portal-card-header">
+            <h3>📈 Overall Progress</h3>
+            <span class="badge badge-{% if project.status == 'ACTIVE' %}primary{% elif project.status == 'COMPLETED' %}success{% else %}secondary{% endif %}">{{ project.get_status_display }}</span>
+        </div>
+        <div class="portal-card-body">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+                <div style="flex:1;">
+                    <div class="progress-bar-container" style="height:12px;">
+                        <div class="progress-bar-fill" style="width:{{ progress }}%;"></div>
+                    </div>
+                </div>
+                <span style="font-size:1.5rem;font-weight:800;color:var(--navy-900);">{{ progress }}%</span>
+            </div>
+            <p style="font-size:0.85rem;color:var(--gray-500);">{{ project.milestone_summary }} completed</p>
+        </div>
+    </div>
+    <div class="detail-meta-card">
+        <div class="meta-row">
+            <span class="meta-label">Status</span>
+            {% if not user.is_client %}
+            <form action="{% url 'project_update_status' pk=project.pk %}" method="post" style="display:inline-block;">
+                {% csrf_token %}
+                <select name="status" class="form-input" style="padding:2px 8px;font-size:0.8rem;width:auto;" onchange="this.form.submit()">
+                    <option value="PLANNING" {% if project.status == 'PLANNING' %}selected{% endif %}>Planning</option>
+                    <option value="ACTIVE" {% if project.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+                    <option value="ON_HOLD" {% if project.status == 'ON_HOLD' %}selected{% endif %}>On Hold</option>
+                    <option value="COMPLETED" {% if project.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                    <option value="CANCELLED" {% if project.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </form>
+            {% else %}
+            <span class="badge badge-primary">{{ project.get_status_display }}</span>
+            {% endif %}
+        </div>
+        {% if project.manager %}<div class="meta-row"><span class="meta-label">Manager</span><span class="meta-value">{{ project.manager.get_full_name }}</span></div>{% endif %}
+        {% if project.start_date %}<div class="meta-row"><span class="meta-label">Start Date</span><span class="meta-value">{{ project.start_date|date:"M d, Y" }}</span></div>{% endif %}
+        {% if project.end_date %}<div class="meta-row"><span class="meta-label">End Date</span><span class="meta-value">{{ project.end_date|date:"M d, Y" }}</span></div>{% endif %}
+        {% if project.proposal %}<div class="meta-row"><span class="meta-label">Proposal</span><a href="{% url 'proposal_detail' pk=project.proposal.pk %}" style="color:var(--blue-500);font-size:0.82rem;">View →</a></div>{% endif %}
+    </div>
+</div>
+
+<!-- Project Files -->
+<div class="portal-card" style="margin-bottom:28px;">
+    <div class="portal-card-header">
+        <h3>📂 Project Files & Deliverables</h3>
+    </div>
+    <div class="portal-card-body">
+        {% if attachments %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:16px;margin-bottom:20px;">
+            {% for file in attachments %}
+            <div style="padding:12px;border:1px solid var(--gray-200);border-radius:var(--radius-md);display:flex;flex-direction:column;gap:8px;">
+                <div style="font-weight:700;font-size:0.85rem;color:var(--navy-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ file.name }}">{{ file.name }}</div>
+                <div style="font-size:0.75rem;color:var(--gray-400);">By {{ file.uploader.first_name }} · {{ file.created_at|date:"M d" }}</div>
+                <a href="{{ file.file.url }}" class="btn btn-secondary" style="padding:5px;font-size:0.75rem;text-align:center;" target="_blank">Download ↓</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="font-size:0.85rem;color:var(--gray-400);margin-bottom:20px;">No files have been uploaded to this project yet.</p>
+        {% endif %}
+
+        <button type="button" onclick="document.getElementById('upload-area').style.display='block';this.style.display='none';" class="btn btn-secondary" style="font-size:0.8rem;">+ Upload File</button>
+
+        <div id="upload-area" style="display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--gray-100);">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;">
+                    <div class="form-group">
+                        <label>File Name</label>
+                        {{ attachment_form.name }}
+                    </div>
+                    <div class="form-group">
+                        <label>Select File</label>
+                        {{ attachment_form.file }}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="font-size:0.85rem;">Upload to Project</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Milestones -->
+<div class="portal-card">
+    <div class="portal-card-header">
+        <h3>🎯 Milestones & Tasks</h3>
+        <span style="font-size:0.82rem;color:var(--gray-500);">{{ milestones|length }} milestone{{ milestones|length|pluralize }}</span>
+    </div>
+    <div class="portal-card-body">
+        {% if milestones %}
+        <div class="milestone-list">
+            {% for ms in milestones %}
+            <div class="milestone-item">
+                <div class="milestone-header">
+                    <span class="milestone-dot {{ ms.status|lower }}"></span>
+                    <div style="flex:1;">
+                        <div class="milestone-title">{{ ms.title }}</div>
+                        {% if ms.description %}<div style="font-size:0.78rem;color:var(--gray-500);">{{ ms.description }}</div>{% endif %}
+                    </div>
+                    {% if not user.is_client %}
+                    <form action="{% url 'milestone_update_status' pk=ms.pk %}" method="post" style="display:flex;gap:5px;align-items:center;margin-right:15px;">
+                        {% csrf_token %}
+                        <select name="status" class="form-input" style="padding:2px;font-size:0.75rem;width:auto;" onchange="this.form.submit()">
+                            <option value="PENDING" {% if ms.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                            <option value="IN_PROGRESS" {% if ms.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                            <option value="DONE" {% if ms.status == 'DONE' %}selected{% endif %}>Done</option>
+                            <option value="BLOCKED" {% if ms.status == 'BLOCKED' %}selected{% endif %}>Blocked</option>
+                        </select>
+                    </form>
+                    {% else %}
+                    <span class="badge badge-{% if ms.status == 'DONE' %}success{% elif ms.status == 'IN_PROGRESS' %}primary{% elif ms.status == 'BLOCKED' %}danger{% else %}secondary{% endif %}">
+                        {{ ms.get_status_display }}
+                    </span>
+                    {% endif %}
+                    {% if ms.due_date %}<span style="font-size:0.75rem;color:var(--gray-400);">{{ ms.due_date|date:"M d" }}</span>{% endif %}
+                </div>
+
+                {% if ms.tasks.all %}
+                <div class="task-list">
+                    {% for task in ms.tasks.all %}
+                    <div class="task-item">
+                        <div class="task-checkbox {% if task.status == 'DONE' %}done{% endif %}">
+                            {% if task.status == 'DONE' %}✓{% endif %}
+                        </div>
+                        <span style="{% if task.status == 'DONE' %}text-decoration:line-through;color:var(--gray-400);{% endif %}">
+                            {{ task.title }}
+                        </span>
+                        {% if task.assigned_to %}
+                        <span style="font-size:0.72rem;color:var(--gray-400);margin-left:auto;">{{ task.assigned_to.first_name }}</span>
+                        {% endif %}
+                        <span class="badge badge-{% if task.priority == 'HIGH' or task.priority == 'CRITICAL' %}danger{% elif task.priority == 'MEDIUM' %}warning{% else %}secondary{% endif %}" style="font-size:0.65rem;padding:2px 6px;">
+                            {{ task.priority }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="padding-left:22px;font-size:0.78rem;color:var(--gray-400);">No tasks added yet</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🎯</div>
+            <h3>No milestones yet</h3>
+            <p>Our team will add milestones as the project progresses.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if not user.is_client %}
+<div class="portal-card" style="margin-top:24px;">
+    <div class="portal-card-header">
+        <h3>➕ Add New Milestone</h3>
+    </div>
+    <div class="portal-card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                <div class="form-group">
+                    <label>Title</label>
+                    {{ milestone_form.title }}
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    {{ milestone_form.due_date }}
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Description (Optional)</label>
+                {{ milestone_form.description }}
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Initial Status</label>
+                {{ milestone_form.status }}
+            </div>
+            <button type="submit" class="btn btn-primary">Add Milestone</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

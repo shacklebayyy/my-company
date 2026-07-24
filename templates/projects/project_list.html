@@ -1,0 +1,57 @@
+{% extends "portal_base.html" %}
+{% block title %}Projects — Shackle Enterprise{% endblock %}
+{% block page_title %}My Projects{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div><h1>Projects</h1><p>Track all your active and completed projects.</p></div>
+</div>
+
+{% if projects %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;">
+    {% for project in projects %}
+    <div class="portal-card" style="cursor:pointer;" onclick="window.location='{% url 'project_detail' pk=project.pk %}'">
+        <div class="portal-card-header">
+            <div>
+                <h3 style="font-size:0.95rem;">{{ project.name|truncatechars:40 }}</h3>
+                <div style="font-size:0.72rem;color:var(--gray-400);">{{ project.ref_number }}</div>
+            </div>
+            <span class="badge badge-{% if project.status == 'ACTIVE' %}primary{% elif project.status == 'COMPLETED' %}success{% elif project.status == 'ON_HOLD' %}warning{% else %}secondary{% endif %}">
+                {{ project.get_status_display }}
+            </span>
+        </div>
+        <div class="portal-card-body">
+            {% if project.description %}
+            <p style="font-size:0.83rem;color:var(--gray-500);margin-bottom:16px;">{{ project.description|truncatechars:100 }}</p>
+            {% endif %}
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--gray-500);margin-bottom:10px;">
+                <span>Progress</span>
+                <span>{{ project.progress_percent }}% · {{ project.milestone_summary }}</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" style="width:{{ project.progress_percent }}%;"></div>
+            </div>
+            {% if project.start_date %}
+            <div style="display:flex;gap:16px;margin-top:14px;font-size:0.78rem;color:var(--gray-400);">
+                <span>Start: {{ project.start_date|date:"M d, Y" }}</span>
+                {% if project.end_date %}<span>End: {{ project.end_date|date:"M d, Y" }}</span>{% endif %}
+            </div>
+            {% endif %}
+            <a href="{% url 'project_detail' pk=project.pk %}" class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:16px;font-size:0.82rem;">
+                View Project →
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="portal-card">
+    <div class="empty-state">
+        <div class="empty-state-icon">🚀</div>
+        <h3>No projects yet</h3>
+        <p>Projects are created automatically when you accept a proposal. Submit a service request to get started.</p>
+        <a href="{% url 'request_create' %}" class="btn btn-primary">Submit a Request</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

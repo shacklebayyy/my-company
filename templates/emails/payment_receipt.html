@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0fdf4; padding: 20px; }
+        .card { max-width: 500px; margin: 0 auto; background: white; border-radius: 12px; border: 1px solid #dcfce7; }
+        .header { background: #22c55e; color: white; padding: 25px; text-align: center; border-radius: 12px 12px 0 0; }
+        .body { padding: 25px; text-align: center; }
+        .amount { font-size: 32px; font-weight: bold; color: #166534; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h2 style="margin:0;">Payment Received! ✅</h2>
+        </div>
+        <div class="body">
+            <p>Thank you for your payment.</p>
+            <div class="amount">{{ currency }} {{ amount }}</div>
+            <p>For Invoice: <strong>{{ invoice_number }}</strong></p>
+            <p style="color: #666; font-size: 13px;">Reference: {{ reference }}</p>
+            <hr style="border:0; border-top:1px solid #eee; margin: 20px 0;">
+            <p>You can download your official PDF receipt anytime by logging into the Shackle Portal.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ ticket.ticket_number }} — Support{% endblock %}
+{% block page_title %}Support Ticket{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div>
+        <h1>{{ ticket.subject|truncatechars:60 }}</h1>
+        <p>{{ ticket.ticket_number }} &nbsp;·&nbsp; Opened {{ ticket.created_at|date:"M d, Y" }}</p>
+    </div>
+    <div class="page-header-actions">
+        {% if ticket.status != 'CLOSED' and ticket.status != 'RESOLVED' %}
+        <a href="{% url 'ticket_close' pk=ticket.pk %}" class="btn btn-secondary" style="color:var(--gray-500);" onclick="return confirm('Close this ticket?');">Close Ticket</a>
+        {% endif %}
+        <a href="{% url 'ticket_list' %}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div>
+        <!-- Original Message -->
+        <div class="portal-card" style="margin-bottom:20px;">
+            <div class="portal-card-header">
+                <h3>Original Message</h3>
+                <span style="font-size:0.8rem;color:var(--gray-500);">{{ ticket.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="portal-card-body">
+                <p style="white-space:pre-wrap;line-height:1.7;color:var(--gray-700);">{{ ticket.message }}</p>
+            </div>
+        </div>
+
+        <!-- Reply Thread -->
+        <div class="portal-card">
+            <div class="portal-card-header">
+                <h3>💬 Replies</h3>
+                <span style="font-size:0.8rem;color:var(--gray-500);">{{ replies|length }} reply{{ replies|length|pluralize:"ies" }}</span>
+            </div>
+            <div class="portal-card-body">
+                {% if replies %}
+                <div class="message-thread" id="reply-thread">
+                    {% for reply in replies %}
+                    <div class="message-bubble {% if reply.sender == user %}mine{% endif %}">
+                        <div class="message-avatar" style="{% if not reply.sender.is_client %}background:linear-gradient(135deg,var(--navy-700),var(--navy-900));{% endif %}">
+                            {{ reply.sender.first_name|first|upper }}{{ reply.sender.last_name|first|upper }}
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;color:var(--gray-500);margin-bottom:4px;{% if reply.sender == user %}text-align:right;{% endif %}">
+                                {% if not reply.sender.is_client %}<span style="color:var(--blue-500);font-weight:600;">Support &nbsp;·&nbsp;</span>{% endif %}
+                                {{ reply.sender.get_full_name }} · {{ reply.created_at|date:"M d, H:i" }}
+                            </div>
+                            <div class="message-content">{{ reply.message }}</div>
+                            {% if reply.attachment %}
+                            <div style="margin-top:8px;">
+                                <a href="{{ reply.attachment.url }}" style="font-size:0.75rem;color:var(--blue-400);" download>📎 Attachment</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:20px;color:var(--gray-400);font-size:0.875rem;">
+                    No replies yet. Our team will respond shortly.
+                </div>
+                {% endif %}
+
+                {% if ticket.status not in 'CLOSED RESOLVED' %}
+                <form method="post" enctype="multipart/form-data" style="margin-top:16px;border-top:1px solid var(--gray-100);padding-top:16px;">
+                    {% csrf_token %}
+                    <div class="form-group" style="margin-bottom:12px;">
+                        {{ reply_form.message }}
+                    </div>
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <div style="flex:1;">{{ reply_form.attachment }}</div>
+                        <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Reply →</button>
+                    </div>
+                </form>
+                {% else %}
+                <div style="text-align:center;padding:16px;background:var(--gray-50);border-radius:var(--radius-md);margin-top:16px;color:var(--gray-500);font-size:0.85rem;">
+                    This ticket is {{ ticket.get_status_display|lower }}. <a href="{% url 'ticket_create' %}" style="color:var(--blue-500);">Open a new ticket</a> if you need further help.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Meta Panel -->
+    <div>
+        <div class="detail-meta-card">
+            <h3 style="font-size:0.9rem;margin-bottom:16px;">Ticket Info</h3>
+            <div class="meta-row">
+                <span class="meta-label">Status</span>
+                <span class="badge badge-{{ ticket.status_badge }}">{{ ticket.get_status_display }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Priority</span>
+                <span class="badge badge-{% if ticket.priority == 'CRITICAL' or ticket.priority == 'HIGH' %}danger{% elif ticket.priority == 'MEDIUM' %}warning{% else %}secondary{% endif %}">{{ ticket.priority }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Company</span>
+                <span class="meta-value">{{ ticket.company.name }}</span>
+            </div>
+            {% if ticket.assigned_to %}
+            <div class="meta-row">
+                <span class="meta-label">Assigned To</span>
+                <span class="meta-value">{{ ticket.assigned_to.get_full_name }}</span>
+            </div>
+            {% endif %}
+            {% if ticket.related_project %}
+            <div class="meta-row">
+                <span class="meta-label">Project</span>
+                <a href="{% url 'project_detail' pk=ticket.related_project.pk %}" style="font-size:0.82rem;color:var(--blue-500);">{{ ticket.related_project.ref_number }}</a>
+            </div>
+            {% endif %}
+            <div class="meta-row">
+                <span class="meta-label">Opened</span>
+                <span class="meta-value">{{ ticket.created_at|date:"M d, Y" }}</span>
+            </div>
+            {% if ticket.resolved_at %}
+            <div class="meta-row">
+                <span class="meta-label">Resolved</span>
+                <span class="meta-value">{{ ticket.resolved_at|date:"M d, Y" }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+const thread = document.getElementById('reply-thread');
+if (thread) thread.scrollTop = thread.scrollHeight;
+</script>
+{% endblock %}
+
+{% endblock %}

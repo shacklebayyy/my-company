@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Client Portal — Shackle Enterprise{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <link rel="shortcut icon" href="{% static 'images/logo.png' %}">
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if messages %}
+<div class="messages-container" id="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Mobile Sidebar Toggle Header -->
+<div class="portal-mobile-header" id="portal-mobile-header">
+    <button class="nav-toggle" id="sidebar-toggle" style="flex-direction:column;gap:5px;">
+        <span style="display:block;width:22px;height:2px;background:#fff;border-radius:2px;"></span>
+        <span style="display:block;width:22px;height:2px;background:#fff;border-radius:2px;"></span>
+        <span style="display:block;width:22px;height:2px;background:#fff;border-radius:2px;"></span>
+    </button>
+    <a href="{% url 'home' %}" class="logo" style="font-size:0.9rem;">
+        <img src="{% static 'images/logo.png' %}" alt="Shackle" style="width:28px;height:28px;object-fit:contain;">
+        <span style="color:#fff;">Shackle Enterprise</span>
+    </a>
+    <div style="width:36px;"></div>
+</div>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+        <div class="sidebar-brand">
+            <a href="{% url 'home' %}" style="display:flex;align-items:center;text-decoration:none;">
+                <img src="{% static 'images/logo.png' %}" alt="Shackle" style="width:40px;height:40px;object-fit:contain;margin-right:10px;">
+            </a>
+            <div class="sidebar-brand-text">
+                <span class="sidebar-brand-name">Shackle Enterprise</span>
+                <span class="sidebar-brand-sub">{% if user.is_client %}Client Portal{% else %}Admin Portal{% endif %}</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="sidebar-section-label">Main</span>
+            <a href="{% url 'portal_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'portal_dashboard' %}active{% endif %}">
+                <span class="sidebar-icon">📊</span> Dashboard
+            </a>
+
+            {% if user.is_client %}
+            <span class="sidebar-section-label">Services</span>
+            <a href="{% url 'request_list' %}" class="sidebar-link {% if 'request' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">📋</span> Service Requests
+            </a>
+            <a href="{% url 'hosting_plans' %}" class="sidebar-link {% if request.resolver_match.url_name == 'hosting_plans' %}active{% endif %}">
+                <span class="sidebar-icon">☁️</span> Cloud Hosting
+            </a>
+            <a href="{% url 'my_subscriptions' %}" class="sidebar-link {% if request.resolver_match.url_name == 'my_subscriptions' %}active{% endif %}">
+                <span class="sidebar-icon">🔔</span> My Subscriptions
+            </a>
+            <a href="{% url 'request_create' %}" class="sidebar-link {% if request.resolver_match.url_name == 'request_create' %}active{% endif %}">
+                <span class="sidebar-icon">➕</span> New Request
+            </a>
+
+            <span class="sidebar-section-label">Business</span>
+            <a href="{% url 'proposal_list' %}" class="sidebar-link {% if 'proposal' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">📄</span> Proposals
+            </a>
+            <a href="{% url 'invoice_list' %}" class="sidebar-link {% if 'invoice' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">💰</span> Invoices
+            </a>
+
+            <span class="sidebar-section-label">Projects</span>
+            <a href="{% url 'project_list' %}" class="sidebar-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">🚀</span> My Projects
+            </a>
+
+            <span class="sidebar-section-label">Support</span>
+            <a href="{% url 'ticket_list' %}" class="sidebar-link {% if 'ticket' in request.resolver_match.url_name and request.resolver_match.url_name != 'ticket_create' %}active{% endif %}">
+                <span class="sidebar-icon">🎧</span> Support Center
+            </a>
+            <a href="{% url 'ticket_create' %}" class="sidebar-link {% if request.resolver_match.url_name == 'ticket_create' %}active{% endif %}">
+                <span class="sidebar-icon">🆕</span> Open Ticket
+            </a>
+            {% else %}
+            <span class="sidebar-section-label">Core Management</span>
+            <a href="{% url 'portal_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'portal_dashboard' %}active{% endif %}">
+                <span class="sidebar-icon">📊</span> Dashboard
+            </a>
+            <a href="{% url 'client_list' %}" class="sidebar-link {% if 'client' in request.resolver_match.url_name or 'company' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">👥</span> Client Database
+            </a>
+
+            <span class="sidebar-section-label">Sales & Finance</span>
+            <a href="{% url 'proposal_list' %}" class="sidebar-link {% if 'proposal' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">📄</span> All Proposals
+            </a>
+            <a href="{% url 'invoice_list' %}" class="sidebar-link {% if 'invoice' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">💰</span> All Invoices
+            </a>
+            <a href="{% url 'transaction_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'transaction_list' %}active{% endif %}">
+                <span class="sidebar-icon">💳</span> Payments Log
+            </a>
+
+            <span class="sidebar-section-label">Operations</span>
+            <a href="{% url 'request_list' %}" class="sidebar-link {% if 'request' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">📋</span> Client Requests
+            </a>
+            <a href="{% url 'project_list' %}" class="sidebar-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">🚀</span> Active Projects
+            </a>
+            <a href="{% url 'hosting_plan_manage' %}" class="sidebar-link {% if 'hosting_plan_manage' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">⚙️</span> Hosting Config
+            </a>
+            <a href="{% url 'subscription_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'subscription_list' %}active{% endif %}">
+                <span class="sidebar-icon">🛸</span> Active Subscribers
+            </a>
+            <a href="{% url 'ticket_list' %}" class="sidebar-link {% if 'ticket' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sidebar-icon">🎧</span> Support Center
+            </a>
+
+            <span class="sidebar-section-label">System</span>
+            <a href="/admin/" class="sidebar-link">
+                <span class="sidebar-icon">⚙️</span> Django Admin
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'portal_logout' %}" style="display:flex;align-items:center;gap:10px;color:var(--gray-400);text-decoration:none;font-size:0.85rem;padding:10px;">
+                <span>⏻</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+        <div class="portal-topbar">
+            <div>
+                <div class="topbar-title">{% block page_title %}Portal{% endblock %}</div>
+                <div class="topbar-breadcrumb">{% block breadcrumb %}Shackle Enterprise / {% endblock %}</div>
+            </div>
+            <div class="topbar-right">
+                {% if user.is_client %}
+                <a href="{% url 'ticket_create' %}" class="btn btn-primary" style="font-size:0.8rem;padding:8px 16px;">
+                    + New Request
+                </a>
+                {% endif %}
+                <div class="notif-dropdown" style="position:relative;margin-right:15px;">
+                    <div class="notif-bell" id="notif-trigger" title="Notifications" style="cursor:pointer;position:relative;">
+                        🔔
+                        {% if unread_notifs_count > 0 %}
+                        <span class="notif-count-badge">{{ unread_notifs_count }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="notif-popover" id="notif-popover">
+                        <div class="notif-popover-header">
+                            <h3>Notifications</h3>
+                            {% if unread_notifs_count > 0 %}
+                            <a href="#" style="font-size:0.75rem;color:var(--blue-500);">Mark all as read</a>
+                            {% endif %}
+                        </div>
+                        <div class="notif-popover-body">
+                            {% for n in recent_notifications %}
+                            <a href="{% url 'mark_notif_read' pk=n.pk %}" class="notif-item {% if not n.is_read %}unread{% endif %}">
+                                <div class="notif-icon">
+                                    {% if n.notification_type == 'proposal' %}📄
+                                    {% elif n.notification_type == 'invoice' %}💰
+                                    {% elif n.notification_type == 'project' %}🚀
+                                    {% elif n.notification_type == 'ticket' %}🎧
+                                    {% else %}🔔{% endif %}
+                                </div>
+                                <div class="notif-text">
+                                    <div class="notif-title">{{ n.title }}</div>
+                                    <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+                                </div>
+                            </a>
+                            {% empty %}
+                            <div style="padding:40px;text-align:center;color:var(--gray-400);">
+                                <div style="font-size:2rem;margin-bottom:10px;">✨</div>
+                                <p>All caught up!</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="notif-popover-footer">
+                            <a href="{% url 'portal_dashboard' %}">View All Activity</a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{% url 'portal_profile' %}" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+                    <div class="topbar-user" style="text-align:right;display:none; @media (min-width: 768px) { display: block; }">
+                        <div style="font-size:0.85rem;font-weight:700;color:var(--navy-900);line-height:1;">{{ user.first_name|default:user.email|truncatechars:15 }}</div>
+                        <div style="font-size:0.7rem;color:var(--gray-500);margin-top:2px;">{{ user.get_role_display }}</div>
+                    </div>
+                    <div class="sidebar-avatar" style="width:36px;height:36px;font-size:0.85rem;border:2px solid var(--blue-100);">
+                        {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}">
+                        {% else %}
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="portal-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+    // Notifications Popover
+    const notifTrigger = document.getElementById('notif-trigger');
+    const notifPopover = document.getElementById('notif-popover');
+
+    if (notifTrigger && notifPopover) {
+        notifTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifPopover.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!notifPopover.contains(e.target) && e.target !== notifTrigger) {
+                notifPopover.classList.remove('open');
+            }
+        });
+    }
+
+    // Auto-dismiss messages
+    const mc = document.getElementById('messages-container');
+    if (mc) {
+        mc.querySelectorAll('.alert').forEach(a => {
+            setTimeout(() => {
+                a.style.opacity = '0';
+                a.style.transform = 'translateX(100%)';
+                setTimeout(() => a.remove(), 400);
+            }, 5000);
+        });
+    }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "portal_base.html" %}
+{% block title %}My Profile — Shackle Enterprise{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div><h1>My Profile</h1><p>Manage your personal information and settings.</p></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;">
+    <div class="portal-card">
+        <div class="portal-card-header"><h3>Personal Information</h3></div>
+        <div class="portal-card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label style="font-size:0.82rem;font-weight:600;color:var(--navy-900);display:block;margin-bottom:6px;">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<span style="color:var(--danger);font-size:0.78rem;">{{ field.errors.0 }}</span>{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div class="portal-card" style="margin-bottom:20px;">
+            <div class="portal-card-header"><h3>Account Info</h3></div>
+            <div class="portal-card-body">
+                <div class="meta-row"><span class="meta-label">Email</span><span class="meta-value">{{ user.email }}</span></div>
+                <div class="meta-row"><span class="meta-label">Role</span><span class="badge badge-primary">{{ user.get_role_display }}</span></div>
+                <div class="meta-row"><span class="meta-label">Member Since</span><span class="meta-value">{{ user.date_joined|date:"M d, Y" }}</span></div>
+                <div class="meta-row"><span class="meta-label">Phone</span><span class="meta-value">{{ user.phone_number|default:"Not set" }}</span></div>
+            </div>
+        </div>
+
+        {% if user.company %}
+        <div class="portal-card">
+            <div class="portal-card-header"><h3>Company</h3></div>
+            <div class="portal-card-body">
+                <div class="meta-row"><span class="meta-label">Name</span><span class="meta-value">{{ user.company.name }}</span></div>
+                <div class="meta-row"><span class="meta-label">Industry</span><span class="meta-value">{{ user.company.get_industry_display }}</span></div>
+                {% if user.company.size %}<div class="meta-row"><span class="meta-label">Size</span><span class="meta-value">{{ user.company.size }}</span></div>{% endif %}
+                {% if user.company.email %}<div class="meta-row"><span class="meta-label">Email</span><span class="meta-value">{{ user.company.email }}</span></div>{% endif %}
+                {% if user.company.phone %}<div class="meta-row"><span class="meta-label">Phone</span><span class="meta-value">{{ user.company.phone }}</span></div>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

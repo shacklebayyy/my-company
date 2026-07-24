@@ -1,0 +1,105 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ company.name }} — Company Profile{% endblock %}
+{% block page_title %}Company Profile{% endblock %}
+
+{% block content %}
+<div class="portal-page-header">
+    <div style="display:flex;align-items:center;gap:20px;">
+        <div style="width:64px;height:64px;background:var(--blue-100);color:var(--blue-600);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;">
+            {{ company.name|first|upper }}
+        </div>
+        <div>
+            <h1>{{ company.name }}</h1>
+            <p>{{ company.get_industry_display }} &nbsp;·&nbsp; {{ company.get_size_display }}</p>
+        </div>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'client_list' %}" class="btn btn-secondary">← Back to Clients</a>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:300px 1fr;gap:24px;">
+    <!-- Left: Info -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+        <div class="portal-card">
+            <div class="portal-card-header"><h3>Contact Details</h3></div>
+            <div class="portal-card-body">
+                <div style="margin-bottom:15px;">
+                    <div style="font-size:0.75rem;color:var(--gray-400);font-weight:700;text-transform:uppercase;">Email</div>
+                    <div style="font-size:0.9rem;">{{ company.email|default:"N/A" }}</div>
+                </div>
+                <div style="margin-bottom:15px;">
+                    <div style="font-size:0.75rem;color:var(--gray-400);font-weight:700;text-transform:uppercase;">Phone</div>
+                    <div style="font-size:0.9rem;">{{ company.phone|default:"N/A" }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--gray-400);font-weight:700;text-transform:uppercase;">Website</div>
+                    <div style="font-size:0.9rem;"><a href="{{ company.website }}" target="_blank" style="color:var(--blue-500);">{{ company.website|default:"N/A" }}</a></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="portal-card">
+            <div class="portal-card-header"><h3>Company Members</h3></div>
+            <div class="portal-card-body" style="padding:10px;">
+                {% for member in members %}
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius-md);background:var(--gray-50);margin-bottom:8px;">
+                    <div style="width:32px;height:32px;background:var(--blue-500);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;">
+                        {{ member.first_name|first }}{{ member.last_name|first }}
+                    </div>
+                    <div>
+                        <div style="font-size:0.85rem;font-weight:700;color:var(--navy-900);">{{ member.get_full_name }}</div>
+                        <div style="font-size:0.7rem;color:var(--gray-500);">Last seen: {{ member.last_seen|date:"M d, H:i"|default:"Never" }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Activity -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+        <!-- Recent Requests -->
+        <div class="portal-card">
+            <div class="portal-card-header"><h3>Service Requests</h3></div>
+            <div class="portal-card-body" style="padding:0;">
+                <table class="portal-table">
+                    <thead><tr><th>Ref</th><th>Title</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td><code style="font-size:0.75rem;">{{ req.ref_number }}</code></td>
+                            <td><a href="{% url 'request_detail' pk=req.pk %}" style="color:var(--navy-900);font-weight:600;font-size:0.85rem;">{{ req.title }}</a></td>
+                            <td><span class="badge badge-{{ req.status_badge }}">{{ req.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align:center;padding:20px;color:var(--gray-400);">No requests from this company.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="portal-card">
+            <div class="portal-card-header"><h3>Active Projects</h3></div>
+            <div class="portal-card-body" style="padding:0;">
+                <table class="portal-table">
+                    <thead><tr><th>Project</th><th>Status</th><th>Progress</th></tr></thead>
+                    <tbody>
+                        {% for project in projects %}
+                        <tr>
+                            <td><strong><a href="{% url 'project_detail' pk=project.pk %}" style="color:var(--navy-900);">{{ project.name }}</a></strong></td>
+                            <td><span class="badge badge-primary">{{ project.get_status_display }}</span></td>
+                            <td>{{ project.progress_percent }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align:center;padding:20px;color:var(--gray-400);">No projects found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

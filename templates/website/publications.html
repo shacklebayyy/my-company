@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .pub-header {
+        padding: var(--space-24) 0 var(--space-12);
+        background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+        color: var(--white);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .pub-header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    .pub-header h1 {
+        color: var(--white);
+        font-size: var(--text-5xl);
+        margin-bottom: var(--space-4);
+    }
+
+    .pub-header p {
+        color: var(--gray-300);
+        font-size: var(--text-lg);
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .pub-section {
+        padding: var(--space-16) 0;
+        background: var(--gray-50);
+    }
+
+    .year-group {
+        margin-bottom: var(--space-16);
+    }
+
+    .year-title {
+        font-size: var(--text-3xl);
+        color: var(--navy-900);
+        margin-bottom: var(--space-8);
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+    }
+
+    .year-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--gray-200);
+    }
+
+    .pub-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: var(--space-6);
+    }
+
+    .pub-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .pub-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--blue-300);
+    }
+
+    .pub-info h3 {
+        font-size: 1.05rem;
+        line-height: 1.4;
+        margin-bottom: var(--space-2);
+        color: var(--navy-800);
+        font-weight: 600;
+    }
+
+    .pub-meta {
+        font-size: var(--text-xs);
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: var(--space-3);
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .pub-actions {
+        display: flex;
+        gap: var(--space-2);
+        margin-top: var(--space-4);
+    }
+
+    .btn-sm {
+        padding: var(--space-2) var(--space-3);
+        font-size: 0.75rem;
+        flex: 1;
+    }
+
+    .pub-icon {
+        font-size: 1.25rem;
+        color: var(--blue-500);
+        margin-bottom: var(--space-2);
+    }
+
+    @media (max-width: 768px) {
+        .pub-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Navigation -->
+<nav class="navbar" id="navbar" style="position: sticky; top: 0;">
+    <div class="container nav-container">
+        <a href="{% url 'home' %}" class="logo">
+            <div class="logo-icon">S</div>
+            <span>Shackle Enterprise</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}#solutions">Solutions</a></li>
+            <li><a href="{% url 'home' %}#products">Products</a></li>
+            <li><a href="{% url 'home' %}#process">Process</a></li>
+            <li><a href="{% url 'home' %}#industries">Industries</a></li>
+            <li><a href="{% url 'downloads' %}" style="color:var(--blue-500)">Downloads</a></li>
+            <li><a href="{% url 'home' %}#contact">Contact</a></li>
+        </ul>
+        <div class="nav-cta" style="display:flex; gap:12px; align-items:center;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'portal_dashboard' %}" class="btn btn-secondary" style="border-radius:100px; padding: 8px 16px;">Portal Dashboard</a>
+            {% else %}
+                <a href="{% url 'portal_login' %}" style="color:var(--gray-700); font-weight:600; font-size:0.9rem; text-decoration:none;">Log In</a>
+                <a href="{% url 'portal_register' %}" class="btn btn-secondary" style="border-radius:100px; padding:8px 16px;">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<header class="pub-header">
+    <div class="container">
+        <h1>Downloads & Publications</h1>
+        <p>Access official documents, reports, and publication archives from NYEWASCO and Shackle platforms.</p>
+    </div>
+</header>
+
+<section class="pub-section">
+    <div class="container">
+        
+        <!-- 2026 -->
+        <div class="year-group" id="2026">
+            <h2 class="year-title">2026</h2>
+            <div class="pub-grid">
+                <div class="pub-card">
+                    <div class="pub-info">
+                        <div class="pub-icon">📊</div>
+                        <div class="pub-meta">Financial / Tariff</div>
+                        <h3>Approved Tariff Structure for the period 2025/2026 to 2029/2030</h3>
+                    </div>
+                    <div class="pub-actions">
+                        <a href="#" class="btn btn-primary btn-sm">Read Online</a>
+                        <a href="#" class="btn btn-secondary btn-sm">Download PDF</a>
+                    </div>
+                </div>
+                <div class="pub-card">
+                    <div class="pub-info">
+                        <div class="pub-icon">📄</div>
+                        <div class="pub-meta">Form</div>
+                        <h3>Exhauster Application Form</h3>
+                    </div>
+                    <div class="pub-actions">
+                        <a href="#" class="btn btn-primary btn-sm">Read Online</a>
+                        <a href="#" class="btn btn-secondary btn-sm">Download PDF</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2025 -->
+        <div class="year-group" id="2025">
+            <h2 class="year-title">2025</h2>
+            <div class="pub-grid">
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Publication</div><h3>WATSAN Focus Quarter 1 2025/26</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">⚖️</div><div class="pub-meta">Tariff</div><h3>Proposed Water Tariff</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">👥</div><div class="pub-meta">Board</div><h3>NYEWASCO Board Profile</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📜</div><div class="pub-meta">Policy</div><h3>Board Charter July 2025</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Publication</div><h3>WATSAN Focus Quarter 4 2024/2025</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">🎓</div><div class="pub-meta">Careers</div><h3>NYEWASCO INTERNSHIP APPLICATION-2025/2026</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📢</div><div class="pub-meta">Public Notice</div><h3>DECLARATION OF INTERNSHIP OPPORTUNITIES</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">✉️</div><div class="pub-meta">Events</div><h3>Stakeholder Invitation</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📋</div><div class="pub-meta">Registry</div><h3>Stakeholders List 2025</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📝</div><div class="pub-meta">Regulator</div><h3>WASREB-Fit-Proper-Test-Form</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Publication</div><h3>WATSAN Focus Quarter 3 2024/2025</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📘</div><div class="pub-meta">Annual Report</div><h3>Annual WATSAN Focus 2024</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+            </div>
+        </div>
+
+        <!-- 2024 -->
+        <div class="year-group" id="2024">
+            <h2 class="year-title">2024</h2>
+            <div class="pub-grid">
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📘</div><div class="pub-meta">Annual</div><h3>Annual WATSAN Focus 2024</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Quarterly</div><h3>WATSAN Focus Quarter 1 2024/2025</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Quarterly</div><h3>WATSAN Focus Quarter 4 2023/2024</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">🎯</div><div class="pub-meta">Strategy</div><h3>Strategic Plan (Mid-Term Reviewed) 2021/22- 2026/27</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">🤝</div><div class="pub-meta">Social</div><h3>Pro-poor and Social Connection Policy</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📜</div><div class="pub-meta">Charter</div><h3>Service Delivery Charter (English)</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📜</div><div class="pub-meta">Charter</div><h3>Service Delivery Charter (Kiswahili)</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">⚖️</div><div class="pub-meta">Board</div><h3>Board Charter July 2024</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">🔍</div><div class="pub-meta">Audit</div><h3>Auditor General Report 2022 / 2023</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">🔍</div><div class="pub-meta">Audit</div><h3>Auditor General Report 2021 / 2022</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📊</div><div class="pub-meta">Tariff</div><h3>NYEWASCO Water Tariff</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📄</div><div class="pub-meta">Form</div><h3>NYEWASCO New Water Application Form</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📄</div><div class="pub-meta">Form</div><h3>NYEWASCO New Sewer Application Form</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+            </div>
+        </div>
+
+        <!-- 2023 -->
+        <div class="year-group" id="2023">
+            <h2 class="year-title">2023</h2>
+            <div class="pub-grid">
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Archive</div><h3>WATSAN Focus June 2023 Edition</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Archive</div><h3>WATSAN Focus May 2023 Edition</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Archive</div><h3>WATSAN Focus April 2023 Edition</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Archive</div><h3>WATSAN Focus March 2023 Edition</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Archive</div><h3>WATSAN Focus February 2023 Edition</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+            </div>
+        </div>
+
+        <!-- 2022 -->
+        <div class="year-group" id="2022">
+            <h2 class="year-title">2022</h2>
+            <div class="pub-grid">
+                <div class="pub-card"><div class="pub-info"><div class="pub-icon">📰</div><div class="pub-meta">Archive</div><h3>WATSAN Focus November 2022 Edition</h3></div><div class="pub-actions"><a href="#" class="btn btn-primary btn-sm">Read</a><a href="#" class="btn btn-secondary btn-sm">Download</a></div></div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} Shackle Enterprise. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}

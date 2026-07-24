@@ -1,0 +1,309 @@
+{% extends "portal_base.html" %}
+{% block title %}Dashboard — Shackle Enterprise{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Home / Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="portal-page-header">
+    <div>
+        <h1>Welcome back, {{ user.first_name|default:user.email }} 👋</h1>
+        <p>{% if user.is_client %}{{ user.company.name|default:"No company set up yet" }} &nbsp;·&nbsp; {% endif %}{{ user.get_role_display }}</p>
+    </div>
+    {% if user.is_client %}
+    <div class="page-header-actions">
+        <a href="{% url 'request_create' %}" class="btn btn-primary">+ New Service Request</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if user.is_client %}
+
+<!-- Client Stats -->
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <div class="stat-card-icon">📋</div>
+        <div class="stat-card-value">{{ total_requests }}</div>
+        <div class="stat-card-label">Total Requests</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-card-icon">🚀</div>
+        <div class="stat-card-value">{{ active_projects|length }}</div>
+        <div class="stat-card-label">Active Projects</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-card-icon">💰</div>
+        <div class="stat-card-value">{{ pending_invoices|length }}</div>
+        <div class="stat-card-label">Pending Invoices</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-card-icon">🎧</div>
+        <div class="stat-card-value">{{ open_tickets }}</div>
+        <div class="stat-card-label">Open Tickets</div>
+    </div>
+</div>
+
+<!-- Active Projects -->
+{% if active_projects %}
+<div class="portal-card" style="margin-bottom:24px;">
+    <div class="portal-card-header">
+        <h3>🚀 Active Projects</h3>
+        <a href="{% url 'project_list' %}" style="font-size:0.8rem;color:var(--blue-500);">View all →</a>
+    </div>
+    <div class="portal-card-body" style="padding:0;">
+        <table class="portal-table">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Ref</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in active_projects %}
+                <tr>
+                    <td><strong>{{ project.name }}</strong></td>
+                    <td><code style="font-size:0.78rem;background:var(--gray-100);padding:2px 6px;border-radius:4px;">{{ project.ref_number }}</code></td>
+                    <td><span class="badge badge-primary">{{ project.get_status_display }}</span></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div class="progress-bar-container" style="flex:1;min-width:80px;">
+                                <div class="progress-bar-fill" style="width:{{ project.progress_percent }}%;"></div>
+                            </div>
+                            <span style="font-size:0.78rem;color:var(--gray-500);">{{ project.progress_percent }}%</span>
+                        </div>
+                    </td>
+                    <td><a href="{% url 'project_detail' pk=project.pk %}" class="btn btn-secondary" style="padding:5px 12px;font-size:0.78rem;">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Requests & Invoices Row -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+    <!-- Recent Requests -->
+    <div class="portal-card">
+        <div class="portal-card-header">
+            <h3>📋 Recent Requests</h3>
+            <a href="{% url 'request_list' %}" style="font-size:0.8rem;color:var(--blue-500);">All requests →</a>
+        </div>
+        {% if requests %}
+        <div style="padding:0;">
+            <table class="portal-table">
+                <thead><tr><th>Request</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'request_detail' pk=req.pk %}" style="color:var(--navy-900);font-weight:600;font-size:0.85rem;">
+                                {{ req.title|truncatechars:35 }}
+                            </a>
+                            <div style="font-size:0.72rem;color:var(--gray-400);">{{ req.created_at|date:"M d, Y" }}</div>
+                        </td>
+                        <td><span class="badge badge-{{ req.status_badge }}">{{ req.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <h3>No requests yet</h3>
+            <p>Submit your first service request to get started.</p>
+            <a href="{% url 'request_create' %}" class="btn btn-primary">New Request</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pending Invoices -->
+    <div class="portal-card">
+        <div class="portal-card-header">
+            <h3>💰 Pending Invoices</h3>
+            <a href="{% url 'invoice_list' %}" style="font-size:0.8rem;color:var(--blue-500);">All invoices →</a>
+        </div>
+        {% if pending_invoices %}
+        <div style="padding:0;">
+            <table class="portal-table">
+                <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for inv in pending_invoices %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'invoice_detail' pk=inv.pk %}" style="color:var(--navy-900);font-weight:600;font-size:0.85rem;">{{ inv.invoice_number }}</a>
+                            <div style="font-size:0.72rem;color:var(--gray-400);">Due: {{ inv.due_date|date:"M d, Y" }}</div>
+                        </td>
+                        <td style="font-weight:700;color:var(--navy-900);">{{ inv.formatted_amount }}</td>
+                        <td><span class="badge badge-{{ inv.status|lower }}">{{ inv.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">💰</div>
+            <h3>No pending invoices</h3>
+            <p>All clear on the billing front.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% else %}
+
+<!-- Staff/Admin Dashboard -->
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <div class="stat-card-icon">📋</div>
+        <div class="stat-card-value">{{ new_requests }}</div>
+        <div class="stat-card-label">New Requests</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-card-icon">🚀</div>
+        <div class="stat-card-value">{{ active_projects }}</div>
+        <div class="stat-card-label">Active Projects</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-card-icon">🎧</div>
+        <div class="stat-card-value">{{ open_tickets }}</div>
+        <div class="stat-card-label">Open Tickets</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-card-icon">⚙️</div>
+        <div class="stat-card-value">
+            <a href="/admin/" style="color:var(--navy-900);">Admin</a>
+        </div>
+        <div class="stat-card-label">Admin Panel</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:24px;margin-bottom:24px;">
+    <div class="portal-card">
+        <div class="portal-card-header"><h3>📈 Revenue (Last 7 Days)</h3></div>
+        <div class="portal-card-body">
+            <canvas id="revenueChart" style="max-height:220px;"></canvas>
+        </div>
+    </div>
+    <div class="portal-card">
+        <div class="portal-card-header"><h3>🚀 Project Status Distribution</h3></div>
+        <div class="portal-card-body">
+            <canvas id="projectChart" style="max-height:220px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:24px;">
+    <div class="portal-card">
+        <div class="portal-card-header">
+            <h3>📋 Recent Service Requests</h3>
+            <a href="{% url 'request_list' %}" style="font-size:0.8rem;color:var(--blue-500);">View all →</a>
+        </div>
+        <div style="padding:0;">
+            <table class="portal-table">
+                <thead><tr><th>Ref</th><th>Client</th><th>Title</th><th>Urgency</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for req in recent_requests %}
+                    <tr>
+                        <td><code style="font-size:0.75rem;background:var(--gray-100);padding:2px 6px;border-radius:4px;">{{ req.ref_number }}</code></td>
+                        <td style="font-size:0.82rem;">{{ req.client.get_full_name|truncatechars:20 }}</td>
+                        <td><a href="{% url 'request_detail' pk=req.pk %}" style="color:var(--navy-900);font-weight:600;font-size:0.82rem;">{{ req.title|truncatechars:30 }}</a></td>
+                        <td><span class="badge badge-{% if req.urgency == 'HIGH' or req.urgency == 'CRITICAL' %}danger{% elif req.urgency == 'MEDIUM' %}warning{% else %}secondary{% endif %}">{{ req.urgency }}</span></td>
+                        <td><span class="badge badge-{{ req.status_badge }}">{{ req.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="portal-card">
+        <div class="portal-card-header">
+            <h3>🎧 Open Tickets</h3>
+            <a href="{% url 'ticket_list' %}" style="font-size:0.8rem;color:var(--blue-500);">All tickets →</a>
+        </div>
+        <div style="padding:0;">
+            <table class="portal-table">
+                <thead><tr><th>Ticket</th><th>Priority</th></tr></thead>
+                <tbody>
+                    {% for ticket in recent_tickets %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'ticket_detail' pk=ticket.pk %}" style="color:var(--navy-900);font-weight:600;font-size:0.82rem;">{{ ticket.subject|truncatechars:30 }}</a>
+                            <div style="font-size:0.72rem;color:var(--gray-400);">{{ ticket.client.get_full_name }} · {{ ticket.created_at|date:"M d" }}</div>
+                        </td>
+                        <td><span class="badge badge-{% if ticket.priority == 'CRITICAL' or ticket.priority == 'HIGH' %}danger{% elif ticket.priority == 'MEDIUM' %}warning{% else %}secondary{% endif %}">{{ ticket.priority }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align:center;color:var(--gray-400);padding:20px;">No open tickets 🎉</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if not user.is_client %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Revenue Chart
+    const revCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revCtx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_revenue.labels|safe }},
+            datasets: [{
+                label: 'Revenue (KES)',
+                data: {{ chart_revenue.data|safe }},
+                borderColor: '#0ea5e9',
+                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Project Chart
+    const prjCtx = document.getElementById('projectChart').getContext('2d');
+    new Chart(prjCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ chart_projects.labels|safe }},
+            datasets: [{
+                data: {{ chart_projects.counts|safe }},
+                backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#64748b']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
